@@ -1,0 +1,182 @@
+{
+ "coach_HLV011_running_v001.mp4:38423916": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 760
+ },
+ "coach_HLV012_running_v001.mp4:17235447": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 696
+ },
+ "coach_HLV013_running_v001.mp4:23028717": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 519
+ },
+ "coach_HLV014_running_v001.mp4:21585004": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 493
+ },
+ "coach_HLV015_running_v001.mp4:8194164": {
+  "width": 716,
+  "height": 480,
+  "fps": 30.0,
+  "n_frames": 938
+ },
+ "coach_HLV016_running_v001.mp4:2359756": {
+  "width": 640,
+  "height": 360,
+  "fps": 30.0,
+  "n_frames": 426
+ },
+ "coach_HLV017_running_v001.mp4:1449404": {
+  "width": 640,
+  "height": 360,
+  "fps": 30.0,
+  "n_frames": 266
+ },
+ "coach_HLV018_running_v001.mp4:1682243": {
+  "width": 640,
+  "height": 360,
+  "fps": 30.0,
+  "n_frames": 307
+ },
+ "coach_HLV019_running_v001.mp4:1900111": {
+  "width": 640,
+  "height": 360,
+  "fps": 30.0,
+  "n_frames": 342
+ },
+ "coach_HLV01_running_v001.mp4:39486765": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 743
+ },
+ "coach_HLV020_running_v001.mp4:1337885": {
+  "width": 640,
+  "height": 360,
+  "fps": 30.0,
+  "n_frames": 241
+ },
+ "coach_HLV021_running_v001.mp4:1094468": {
+  "width": 640,
+  "height": 360,
+  "fps": 30.0,
+  "n_frames": 194
+ },
+ "coach_HLV022_running_v001.mp4:9471859": {
+  "width": 1280,
+  "height": 720,
+  "fps": 30.0,
+  "n_frames": 476
+ },
+ "coach_HLV023_running_v001.mp4:20853370": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 408
+ },
+ "coach_HLV02_running_v001.mp4:27303886": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 1002
+ },
+ "coach_HLV03_running_v001.mp4:37964054": {
+  "width": 1280,
+  "height": 720,
+  "fps": 25.0,
+  "n_frames": 1379
+ },
+ "coach_HLV04_running_v001.mp4:28857648": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 1019
+ },
+ "coach_HLV05_running_v001.mp4:22680723": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 826
+ },
+ "coach_HLV06_running_v001.mp4:26383047": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 574
+ },
+ "coach_HLV07_running_v001.mp4:4864533": {
+  "width": 854,
+  "height": 480,
+  "fps": 30.0,
+  "n_frames": 514
+ },
+ "coach_HLV08_running_v001.mp4:22175237": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 492
+ },
+ "coach_HLV09_running_v001.mp4:48752740": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 1910
+ },
+ "coach_HLV10_running_v001.mp4:14260982": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 737
+ },
+ "trainee_SV01_running_v001.mp4:10900091": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 29.0,
+  "n_frames": 699
+ },
+ "trainee_SV02_running_v001.mp4:34921024": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 1397
+ },
+ "trainee_SV03_running_v001.mp4:9636875": {
+  "width": 608,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 559
+ },
+ "trainee_SV04_running_v001.mp4:11804731": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 60.0,
+  "n_frames": 1042
+ },
+ "trainee_SV05_running_v001.mp4:31296358": {
+  "width": 1294,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 977
+ },
+ "trainee_SV06_running_v001.mp4:21267118": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 398
+ },
+ "trainee_SV07_running_v001.mp4:19344351": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "n_frames": 358
+ }
+}

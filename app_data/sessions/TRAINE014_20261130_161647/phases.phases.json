@@ -1,0 +1,380 @@
+{
+  "schema_version": 2,
+  "video": "input_TRAINE014_20261130_161647.mp4",
+  "fps": 30.0,
+  "total_frames": 188,
+  "phases": {
+    "vao_cho": {
+      "start_frame": 43,
+      "end_frame": 67
+    },
+    "static": {
+      "start_frame": 68,
+      "end_frame": 84
+    },
+    "sprint_start": {
+      "start_frame": 85,
+      "end_frame": 130
+    },
+    "drive_phase": {
+      "start_frame": 131,
+      "end_frame": 172
+    }
+  },
+  "reps": [
+    {
+      "phases": {
+        "vao_cho": {
+          "start_frame": 43,
+          "end_frame": 67
+        },
+        "static": {
+          "start_frame": 68,
+          "end_frame": 84
+        },
+        "sprint_start": {
+          "start_frame": 85,
+          "end_frame": 130
+        },
+        "drive_phase": {
+          "start_frame": 131,
+          "end_frame": 172
+        }
+      }
+    }
+  ],
+  "marked_by": "auto_reviewed",
+  "annotator_id": "",
+  "labeled_at": "2026-11-30T09:17:27+00:00",
+  "auto_meta": {
+    "model_version": "v5",
+    "created": "2026-11-30T09:17:27+00:00",
+    "boundary_conf": [
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "boundary_conf_raw": [
+      0.0,
+      0.0,
+      0.8817,
+      0.9621,
+      0.9929
+    ],
+    "confidence_level": [
+      "thấp",
+      "thấp",
+      "cao",
+      "cao",
+      "cao"
+    ],
+    "flags": [
+      "missing_phase"
+    ]
+  },
+  "auto_phases": {
+    "vao_cho": {
+      "absent": true
+    },
+    "static": {
+      "absent": true
+    },
+    "sprint_start": {
+      "start_frame": 84,
+      "end_frame": 130
+    },
+    "drive_phase": {
+      "start_frame": 131,
+      "end_frame": 172
+    }
+  },
+  "review": {
+    "edits": [
+      {
+        "boundary": 3,
+        "from": 131,
+        "to": 84
+      },
+      {
+        "boundary": 3,
+        "from": 84,
+        "to": 131
+      },
+      {
+        "boundary": 0,
+        "from": 84,
+        "to": 83
+      },
+      {
+        "boundary": 0,
+        "from": 83,
+        "to": 82
+      },
+      {
+        "boundary": 0,
+        "from": 82,
+        "to": 81
+      },
+      {
+        "boundary": 0,
+        "from": 81,
+        "to": 80
+      },
+      {
+        "boundary": 0,
+        "from": 80,
+        "to": 79
+      },
+      {
+        "boundary": 0,
+        "from": 79,
+        "to": 78
+      },
+      {
+        "boundary": 0,
+        "from": 78,
+        "to": 77
+      },
+      {
+        "boundary": 2,
+        "from": 84,
+        "to": 85
+      },
+      {
+        "boundary": 0,
+        "from": 77,
+        "to": 76
+      },
+      {
+        "boundary": 0,
+        "from": 76,
+        "to": 75
+      },
+      {
+        "boundary": 0,
+        "from": 75,
+        "to": 73
+      },
+      {
+        "boundary": 0,
+        "from": 73,
+        "to": 71
+      },
+      {
+        "boundary": 1,
+        "from": 84,
+        "to": 83
+      },
+      {
+        "boundary": 1,
+        "from": 83,
+        "to": 82
+      },
+      {
+        "boundary": 1,
+        "from": 82,
+        "to": 81
+      },
+      {
+        "boundary": 1,
+        "from": 81,
+        "to": 80
+      },
+      {
+        "boundary": 1,
+        "from": 80,
+        "to": 79
+      },
+      {
+        "boundary": 1,
+        "from": 79,
+        "to": 78
+      },
+      {
+        "boundary": 0,
+        "from": 71,
+        "to": 70
+      },
+      {
+        "boundary": 0,
+        "from": 70,
+        "to": 69
+      },
+      {
+        "boundary": 0,
+        "from": 69,
+        "to": 68
+      },
+      {
+        "boundary": 0,
+        "from": 68,
+        "to": 65
+      },
+      {
+        "boundary": 0,
+        "from": 65,
+        "to": 62
+      },
+      {
+        "boundary": 0,
+        "from": 62,
+        "to": 61
+      },
+      {
+        "boundary": 1,
+        "from": 78,
+        "to": 77
+      },
+      {
+        "boundary": 1,
+        "from": 77,
+        "to": 76
+      },
+      {
+        "boundary": 1,
+        "from": 76,
+        "to": 75
+      },
+      {
+        "boundary": 1,
+        "from": 75,
+        "to": 74
+      },
+      {
+        "boundary": 1,
+        "from": 74,
+        "to": 73
+      },
+      {
+        "boundary": 1,
+        "from": 73,
+        "to": 72
+      },
+      {
+        "boundary": 1,
+        "from": 72,
+        "to": 71
+      },
+      {
+        "boundary": 1,
+        "from": 71,
+        "to": 70
+      },
+      {
+        "boundary": 1,
+        "from": 70,
+        "to": 69
+      },
+      {
+        "boundary": 1,
+        "from": 69,
+        "to": 68
+      },
+      {
+        "boundary": 0,
+        "from": 61,
+        "to": 60
+      },
+      {
+        "boundary": 0,
+        "from": 60,
+        "to": 59
+      },
+      {
+        "boundary": 0,
+        "from": 59,
+        "to": 58
+      },
+      {
+        "boundary": 0,
+        "from": 58,
+        "to": 56
+      },
+      {
+        "boundary": 0,
+        "from": 56,
+        "to": 53
+      },
+      {
+        "boundary": 0,
+        "from": 53,
+        "to": 50
+      },
+      {
+        "boundary": 0,
+        "from": 50,
+        "to": 48
+      },
+      {
+        "boundary": 0,
+        "from": 48,
+        "to": 46
+      },
+      {
+        "boundary": 0,
+        "from": 46,
+        "to": 45
+      },
+      {
+        "boundary": 0,
+        "from": 45,
+        "to": 44
+      },
+      {
+        "boundary": 0,
+        "from": 44,
+        "to": 43
+      },
+      {
+        "boundary": 0,
+        "from": 43,
+        "to": 41
+      },
+      {
+        "boundary": 0,
+        "from": 41,
+        "to": 38
+      },
+      {
+        "boundary": 0,
+        "from": 38,
+        "to": 36
+      },
+      {
+        "boundary": 0,
+        "from": 36,
+        "to": 37
+      },
+      {
+        "boundary": 0,
+        "from": 37,
+        "to": 38
+      },
+      {
+        "boundary": 0,
+        "from": 38,
+        "to": 39
+      },
+      {
+        "boundary": 0,
+        "from": 39,
+        "to": 40
+      },
+      {
+        "boundary": 0,
+        "from": 40,
+        "to": 42
+      },
+      {
+        "boundary": 0,
+        "from": 42,
+        "to": 43
+      }
+    ],
+    "seconds_spent": 27.06,
+    "accepted_all": false,
+    "source_file": "C:\\Users\\FPTSHOP\\Desktop\\KLTN_AI_COACH\\app_data\\sessions\\TRAINE014_20261130_161647\\phases_auto.phases.json"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "video": "input_01_20261130_155653.mp4",
+  "fps": 60.0,
+  "total_frames": 1019,
+  "phases": {
+    "vao_cho": {
+      "start_frame": 731,
+      "end_frame": 787
+    },
+    "static": {
+      "start_frame": 788,
+      "end_frame": 890
+    },
+    "sprint_start": {
+      "start_frame": 891,
+      "end_frame": 932
+    },
+    "drive_phase": {
+      "start_frame": 933,
+      "end_frame": 990
+    }
+  },
+  "reps": [
+    {
+      "phases": {
+        "vao_cho": {
+          "start_frame": 731,
+          "end_frame": 787
+        },
+        "static": {
+          "start_frame": 788,
+          "end_frame": 890
+        },
+        "sprint_start": {
+          "start_frame": 891,
+          "end_frame": 932
+        },
+        "drive_phase": {
+          "start_frame": 933,
+          "end_frame": 990
+        }
+      }
+    }
+  ],
+  "marked_by": "auto",
+  "annotator_id": "",
+  "labeled_at": "2026-11-30T08:57:42+00:00",
+  "auto_meta": {
+    "model_version": "v5",
+    "created": "2026-11-30T08:57:42+00:00",
+    "boundary_conf": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "boundary_conf_raw": [
+      0.9994,
+      0.9997,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "confidence_level": [
+      "cao",
+      "cao",
+      "cao",
+      "cao",
+      "cao"
+    ],
+    "flags": []
+  },
+  "auto_phases": {
+    "vao_cho": {
+      "start_frame": 731,
+      "end_frame": 787
+    },
+    "static": {
+      "start_frame": 788,
+      "end_frame": 890
+    },
+    "sprint_start": {
+      "start_frame": 891,
+      "end_frame": 932
+    },
+    "drive_phase": {
+      "start_frame": 933,
+      "end_frame": 990
+    }
+  }
+}

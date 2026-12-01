@@ -1,29 +1,39 @@
 # config/sport_configs/sprint_start.yaml
 # ==================================================================
-# V3.0 (2026-11-09) — HIỆU CHUẨN THEO DỮ LIỆU HLV (23 clip) — GIAO THỨC KHÔNG BÀN ĐẠP
-# Kế thừa V2.8. NGUỒN HIỆU CHUẨN: kết quả app_demo.py trên 23 clip HLV (HLV01–HLV023).
+# V3.1 (2026-11-24) — SIẾT CHUẨN THEO 8 HLV TỐT NHẤT — GIAO THỨC KHÔNG BÀN ĐẠP
+# Kế thừa V3.0. Mục tiêu: thu hẹp khoảng đạt + dung sai để phân biệt rõ kỹ thuật đúng/sai
+# ở học viên, vẫn giữ điểm HLV cao (chấp nhận giảm nhẹ so với V3.0).
 #
-# PHƯƠNG PHÁP (áp dụng thống nhất cho mọi đặc trưng):
-#   1. min/max  = dải P10–P90 của HLV, làm tròn ra ngoài về bội số 5° (hoặc 0.05),
-#                 đối chiếu với chuẩn giáo trình; khi hai nguồn mâu thuẫn do giao
-#                 thức KHÔNG bàn đạp thì ưu tiên dữ liệu HLV (ghi rõ trong source_note).
-#   2. tolerance = sai số đo 2D của pose (~8–12°) cộng độ phân tán thực của HLV.
-#                 Công thức chấm của app (đã kiểm chứng khớp 22/23 điểm tổng):
-#                     điểm = 100 * exp(-d² / (2*tol²)),  d = khoảng cách ra ngoài [min,max]
-#   3. Dữ liệu chuẩn lấy từ 15 clip độ phân giải thường (HLV01–HLV10, 011–014, 023).
-#      8 clip độ phân giải thấp (HLV015–HLV022, cờ low_resolution) KHÔNG dùng để
-#      định nghĩa chuẩn vì lệch hệ thống: gối trước/sau ở pha static có trung vị
-#      147°/154° so với 112°/113° ở clip thường -> nghi nhiễu pose, không phải kỹ thuật.
-#   4. Điều kiện để một chỉ số được CHẤM ĐIỂM (PRIMARY/SECONDARY):
-#         - tỉ lệ thiếu dữ liệu (NaN) <= 25%  (khớp quality_gates.max_nan_ratio_per_subphase)
-#         - HLV đạt >= 75% sau hiệu chuẩn (nếu HLV tự rớt nhiều -> lỗi ngưỡng/đo, không phải lỗi HLV)
-#         - độ phân tán HLV đủ hẹp để phân biệt đúng/sai
-#      Chỉ số không đạt -> chuyển INFO (chỉ hiển thị tham khảo). Khôi phục khi đã sửa nguyên nhân.
-#   5. LƯU Ý: PRIMARY thiếu dữ liệu bị chấm 0 điểm (SECONDARY thì bị bỏ qua) -> chỉ số có
-#      NaN > 25% KHÔNG được để PRIMARY (đã hạ wrist_width_ratio xuống SECONDARY).
+# NGUỒN HIỆU CHUẨN V3.1: số đo app_demo của 8 HLV có độ tin cậy Cao/Trung bình và điểm tổng
+#   cao nhất (V3.0): HLV01, HLV02, HLV03, HLV04, HLV05, HLV07, HLV08, HLV023.
+#   Đã loại: 4 HLV độ tin cậy Thấp (011, 013, 014, 017); 11 HLV điểm thấp hơn (06, 09, 10,
+#   012, 015–022) — các clip này KHÔNG tham gia định nghĩa chuẩn.
 #
-# GIỚI HẠN CẦN GHI NHẬN: n=23 (15 clip đáng tin) và hiệu chuẩn trên chính tập đã dùng để
-# đo => tỉ lệ HLV đạt bị lạc quan. Cần HLV chính duyệt thủ công + kiểm định trên clip mới.
+# PHƯƠNG PHÁP (áp dụng thống nhất):
+#   1. min/max = P10–P90 của 8 HLV (nội suy tuyến tính), làm tròn về bội số GẦN NHẤT của
+#                5° (0.05 với tỉ lệ). V3.0 làm tròn RA NGOÀI nên dải rộng hơn dữ liệu.
+#      Quy tắc phụ: cận trên của góc khuỷu tay luôn = 180° (duỗi thẳng hoàn toàn không phải lỗi);
+#                   cận trên của at_knee_front_angle = 180 (không giới hạn), như V3.0.
+#   2. tolerance = thu hẹp so với V3.0 (12→9, 10→8, 15→11, 25→16...) nhưng KHÔNG xuống dưới ~8°
+#                (sai số đo 2D của pose ~8–12° + độ phân tán còn lại của HLV), để nhiễu pose
+#                không bị tính thành lỗi kỹ thuật.
+#      Công thức chấm của app (giữ nguyên, đã kiểm chứng khớp điểm V3.0):
+#                    điểm = 100 * exp(-d² / (2*tol²)),  d = khoảng cách ra ngoài [min,max]
+#      => lệch ra ngoài đúng 1×tol còn ~61 điểm, 2×tol còn ~14 điểm.
+#   3. Điều kiện CHẤM ĐIỂM, cơ chế INFO, trọng số pha/mức, quality_gates: GIỮ NGUYÊN V3.0.
+#      drive_phase (trọng số 0) GIỮ NGUYÊN — chưa đủ dữ liệu để siết.
+#
+# MÔ PHỎNG ĐIỂM TỔNG (V3.0 → V3.1, dựng lại từ số đo; sai lệch mô phỏng ≤ 0.2 điểm so với app):
+#   HLV01  100.0 → 96.8    HLV02  100.0 → 100.0   HLV03   99.9 → 95.3   HLV04   99.8 → 97.8
+#   HLV05  100.0 → 97.6    HLV07  100.0 → 99.0    HLV08  100.0 → 99.9   HLV023  99.3 → 96.0
+#   => 8 HLV còn 95.3–100 (TB 97.8). 15 clip còn lại (trong đó có 4 clip tin cậy thấp): 
+#      điểm cao nhất ≈ 86, thấp nhất ≈ 67 => khoảng cách ≥ 9 điểm giữa nhóm HLV và phần còn lại.
+#   Điểm giảm nhiều nhất: HLV03 vao_cho (gối trước 28° < 40°) và HLV01 sprint_start
+#   (leg_ground 52° > 45°) — cần HLV chính duyệt bằng mắt hai trường hợp này.
+#
+# GIỚI HẠN CẦN GHI NHẬN: n=8 (wrist n=6; elbow n=6–7; at_knee_front n=6) và hiệu chuẩn trên
+# chính tập đã dùng để đo => điểm HLV bị lạc quan; dải có thể quá chặt với phong cách HLV khác.
+# Bắt buộc kiểm định trên clip HLV mới / học viên đạt chuẩn trước khi dùng chính thức.
 # ==================================================================
 
 sport: sprint_start
@@ -126,37 +136,37 @@ feature_specs:
 
 feedback_advice:
   vao_cho:
-    "knee_front_angle:low":   "Gối chân trước gập quá sâu (<30°); nâng hông nhẹ hoặc nới khoảng cách chân trước."
+    "knee_front_angle:low":   "Gối chân trước gập quá sâu (<40°); nâng hông nhẹ hoặc nới khoảng cách chân trước."
     "knee_front_angle:high":  "Gối chân trước mở quá (>65°); hạ thấp trọng tâm, gập gối sâu hơn."
-    "knee_back_angle:low":    "Gối chân sau gập quá sâu (<30°); kiểm tra khoảng cách chân sau."
-    "knee_back_angle:high":   "Gối chân sau mở quá (>65°); hạ gối sau xuống gần mặt đất hơn."
+    "knee_back_angle:low":    "Gối chân sau gập quá sâu (<35°); kiểm tra khoảng cách chân sau."
+    "knee_back_angle:high":   "Gối chân sau mở quá (>60°); hạ gối sau xuống gần mặt đất hơn."
     "wrist_width_ratio:low":  "Hai tay chống hẹp hơn vai; nới rộng hai tay về ngang vai."
     "wrist_width_ratio:high": "Hai tay chống rộng hơn vai; thu hẹp hai tay về ngang vai."
-    "elbow_left:low":         "Tay trái đang gập khuỷu; duỗi thẳng tay chống."
-    "elbow_right:low":        "Tay phải đang gập khuỷu; duỗi thẳng tay chống."
-    "head_trunk_alignment:low":  "Đầu cúi quá thấp so với thân; giữ cổ thả lỏng, nhìn xuống mặt đất phía trước."
-    "head_trunk_alignment:high": "Đầu ngẩng quá cao so với thân; hạ cằm, giữ cột sống trung tính."
+    "elbow_left:low":         "Tay trái đang gập khuỷu (<160°); duỗi thẳng tay chống."
+    "elbow_right:low":        "Tay phải đang gập khuỷu (<170°); duỗi thẳng tay chống."
+    "head_trunk_alignment:low":  "Đầu cúi quá thấp so với thân (<105°); giữ cổ thả lỏng, nhìn xuống mặt đất phía trước."
+    "head_trunk_alignment:high": "Đầu ngẩng quá cao so với thân (>160°); hạ cằm, giữ cột sống trung tính."
     "trunk_thigh_angle:low":  "Tham khảo: góc thân–đùi trước nhỏ (chưa có chuẩn xác lập)."
     "trunk_thigh_angle:high": "Tham khảo: góc thân–đùi trước lớn (chưa có chuẩn xác lập)."
   static:
-    "knee_front_angle:low":         "Góc gối trước gập quá sâu (<100°); nâng hông/thân lên nhẹ."
+    "knee_front_angle:low":         "Góc gối trước gập quá sâu (<110°); nâng hông/thân lên nhẹ."
     "knee_front_angle:high":        "Góc gối trước mở quá (>135°); hạ hông xuống, gập gối trước sâu hơn."
-    "knee_back_angle:low":          "Góc gối sau gập quá (<100°); kiểm tra khoảng cách chân sau."
-    "knee_back_angle:high":         "Góc gối sau duỗi quá (>135°); kiểm tra khoảng cách chân sau."
-    "hip_above_shoulder_norm:low":  "Hông chưa cao hơn vai đủ (chuẩn khoảng 7–20cm); nâng hông lên."
+    "knee_back_angle:low":          "Góc gối sau gập quá (<110°); kiểm tra khoảng cách chân sau."
+    "knee_back_angle:high":         "Góc gối sau duỗi quá (>125°); kiểm tra khoảng cách chân sau."
+    "hip_above_shoulder_norm:low":  "Hông chưa cao hơn vai đủ (chuẩn khoảng 13–20cm); nâng hông lên."
     "hip_above_shoulder_norm:high": "Hông cao hơn vai quá nhiều; hạ hông xuống."
-    "elbow_left:low":               "Tay trái đang gập khuỷu; duỗi thẳng tay chống."
-    "elbow_right:low":              "Tay phải đang gập khuỷu; duỗi thẳng tay chống."
+    "elbow_left:low":               "Tay trái đang gập khuỷu (<160°); duỗi thẳng tay chống."
+    "elbow_right:low":              "Tay phải đang gập khuỷu (<160°); duỗi thẳng tay chống."
     "shoulder_forward_norm:low":    "Tham khảo: vai chưa nhô đủ về trước (chưa có chuẩn xác lập)."
     "shoulder_forward_norm:high":   "Tham khảo: vai nhô quá nhiều, dễ mất cân bằng."
     "trunk_thigh_angle:low":        "Tham khảo: góc thân–đùi trước quá nhỏ (chưa có chuẩn xác lập)."
     "trunk_thigh_angle:high":       "Tham khảo: góc thân–đùi trước quá lớn."
   sprint_start:
-    "at_trunk_angle_vertical:low":  "Góc thân khi bật quá nhỏ (<40°); thân chưa lao đủ về trước."
-    "at_trunk_angle_vertical:high": "Góc thân khi bật quá lớn (>95°); thân còn quá thấp/chưa rời tư thế sẵn sàng."
-    "leg_ground_angle:low":         "Góc chân–mặt đất quá nhỏ (<20°) khi kết thúc đạp; chân đạp quá ngang."
-    "leg_ground_angle:high":        "Góc chân–mặt đất quá lớn (>65°) khi kết thúc đạp; đạp chưa đủ về sau."
-    "at_knee_front_angle:low":      "Gối chân trước còn gập quá sâu (<80°) khi bật; chưa đạp mở gối."
+    "at_trunk_angle_vertical:low":  "Góc thân khi bật quá nhỏ (<50°); thân chưa lao đủ về trước."
+    "at_trunk_angle_vertical:high": "Góc thân khi bật quá lớn (>90°); thân còn quá thấp/chưa rời tư thế sẵn sàng."
+    "leg_ground_angle:low":         "Góc chân–mặt đất quá nhỏ (<30°) khi kết thúc đạp; chân đạp quá ngang."
+    "leg_ground_angle:high":        "Góc chân–mặt đất quá lớn (>45°) khi kết thúc đạp; đạp chưa đủ về sau."
+    "at_knee_front_angle:low":      "Gối chân trước còn gập quá sâu (<95°) khi bật; chưa đạp mở gối."
     "front_leg_full_extension:low": "Tham khảo: chân trước chưa duỗi gần hoàn toàn khi đạp rời mặt đất."
     "rear_leg_leaves_first:low":    "Tham khảo: chân sau chưa rời mặt đất trước chân trước."
     "arm_leg_opposition:low":       "Tham khảo: tay đánh chưa đối diện chân sau."
@@ -173,65 +183,70 @@ feedback_advice:
     "trunk_angle_vertical_trend:high":  "Thân dựng quá nhanh."
 
 # ==================================================================
-# FIXED REFERENCE RANGES — V3.0 (hiệu chuẩn theo HLV)
-# Cột "HLV" = số liệu 15 clip thường: [min – P10 / trung vị / P90 – max]
+# FIXED REFERENCE RANGES — V3.1 (siết theo 8 HLV tốt nhất)
+# Ghi chú số liệu: [min – P10 / trung vị / P90 – max] của 8 HLV (HLV01,02,03,04,05,07,08,023);
+# "V3.0" = dải cũ. min/max mới = P10/P90 làm tròn gần nhất về 5° (0.05).
 # ==================================================================
 fixed_reference_ranges:
   vao_cho:
-    # HLV (20 clip đo được): 28–34 / 47 / 60–68. Giáo trình [60,95] (có bàn đạp) làm 17/20 HLV
-    # bị đánh lỗi; dữ liệu nhất quán ở cả clip thường lẫn thấp -> đặc thù giao thức không bàn đạp.
-    # CẦN HLV duyệt: kiểm tra bằng mắt 3 clip (HLV03, HLV04, HLV06) tại cửa sổ pha vao_cho.
-    - {feature_key: knee_front_angle, min: 30.0, max: 65.0, unit: "°",
-       source_note: "P5–P95 HLV 31–64°; gối trước giao thức không bàn đạp (giáo trình có bàn đạp 60–95° không phù hợp)"}
-    - {feature_key: knee_back_angle,  min: 30.0, max: 65.0, unit: "°",
-       source_note: "P5–P95 HLV 32–63°; V2.8 [60,100] chỉ 2/19 HLV đạt"}
-    # HLV: 0.26 (ngoại lệ, che khuất) – 0.60 / 0.80 / 1.02 – 1.06. Giáo trình: tay rộng bằng vai (=1.0).
-    - {feature_key: wrist_width_ratio, min: 0.60, max: 1.20, unit: ratio,
-       source_note: "Giáo trình ~1.0 (bằng vai); cận dưới theo HLV (nhìn ngang bị co ngắn); V2.8 cận trên 1.80 quá rộng"}
-    - {feature_key: elbow_left,  min: 155.0, max: 180.0, unit: "°",
-       source_note: "Tay thẳng; HLV 160–179°"}
-    - {feature_key: elbow_right, min: 155.0, max: 180.0, unit: "°",
-       source_note: "Tay thẳng; HLV 155–179°"}
-    - {feature_key: head_trunk_alignment, min: 100.0, max: 170.0, unit: "°",
-       source_note: "HLV 97–172°, trung vị 136° — giữ nguyên V2.8"}
-    # trunk_thigh_angle: BỎ khỏi chấm điểm — HLV 34–133° (SD 24°), không cụm, không chuẩn.
+    # 8 HLV: 28.4 – 40.0 / 47.5 / 63.0 – 67.7. V3.0 [30,65] -> V3.1 [40,65] (cận dưới siết 10°).
+    # HLV03 (28.4°) sẽ bị trừ điểm — CẦN HLV duyệt bằng mắt.
+    - {feature_key: knee_front_angle, min: 40.0, max: 65.0, unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 40–63°, trung vị 47°; V3.0 [30,65]"}
+    # 8 HLV: 31.9 – 34.6 / 45.1 / 58.0 – 62.3. V3.0 [30,65] -> V3.1 [35,60].
+    - {feature_key: knee_back_angle,  min: 35.0, max: 60.0, unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 35–58°, trung vị 45°; V3.0 [30,65]"}
+    # 6 HLV: 0.58 – 0.62 / 0.80 / 1.01 – 1.01 (n=6, ít). V3.0 [0.60,1.20] -> V3.1 [0.60,1.00].
+    # Giáo trình ~1.0 (bằng vai) nên cận trên 1.00 hợp lý.
+    - {feature_key: wrist_width_ratio, min: 0.60, max: 1.00, unit: ratio,
+       source_note: "V3.1: 6 HLV 0.62–1.01, giáo trình ~1.0 (bằng vai); V3.0 [0.60,1.20]"}
+    # 7 HLV: 159.6 – 159.8 / 167.9 / 178.1 – 178.5. V3.0 [155,180] -> V3.1 [160,180].
+    - {feature_key: elbow_left,  min: 160.0, max: 180.0, unit: "°",
+       source_note: "V3.1: 7 HLV P10 160°; cận trên 180 = duỗi thẳng; V3.0 [155,180]"}
+    # 7 HLV: 168.2 – 170.8 / 173.1 / 179.3 – 179.3. V3.0 [155,180] -> V3.1 [170,180].
+    - {feature_key: elbow_right, min: 170.0, max: 180.0, unit: "°",
+       source_note: "V3.1: 7 HLV P10 171°, nhất quán (SD 4°); V3.0 [155,180]"}
+    # 8 HLV: 97.5 – 107.2 / 143.0 / 162.5 – 172.4 (SD 27° — phân tán rộng nhất). V3.0 [100,170] -> V3.1 [105,160].
+    # Cặp HLV04 (172°) và HLV023 (97°) nằm ngoài; chỉ số PHỤ nên ảnh hưởng điểm nhỏ.
+    - {feature_key: head_trunk_alignment, min: 105.0, max: 160.0, unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 107–162°, trung vị 143°; V3.0 [100,170]"}
+    # trunk_thigh_angle: vẫn INFO — không có chuẩn.
 
   static:
-    # HLV (15 clip thường): 98.8 – 106 / 112 / 133 – 134.6. Clip thấp (015–022) trung vị 147° -> loại khỏi chuẩn.
-    - {feature_key: knee_front_angle,        min: 100.0, max: 135.0, unit: "°",
-       source_note: "Giao thức không bàn đạp: P10–P90 HLV 106–133°, trung vị 112°. Giáo trình [85,95] chỉ khi có bàn đạp."}
-    # HLV (15 clip thường): 96.6 – 103 / 113 / 128 – 155.6 (155.6 = HLV013, cờ rear_ankle_low_confidence).
-    # V2.8 [120,140] chỉ 6/23 HLV đạt -> chuẩn có bàn đạp không áp dụng cho giao thức này.
-    - {feature_key: knee_back_angle,         min: 100.0, max: 135.0, unit: "°",
-       source_note: "P10–P90 HLV 103–128°, trung vị 113°; cận trên giữ theo giáo trình (135–140°)"}
-    # HLV: 0.08 – 0.15 / 0.31 / 0.42 – 0.48. Giáo trình 10–20cm (body_scale~45cm) = 0.22–0.44.
-    - {feature_key: hip_above_shoulder_norm, min: 0.22,  max: 0.44,  unit: ratio,
-       source_note: "P10–P90 HLV 0.15–0.42; cận trên theo giáo trình 20cm (~0.44); V2.8 cận dưới 0.22 loại nhầm 7/23 HLV"}
-    - {feature_key: elbow_left,              min: 155.0, max: 180.0, unit: "°",
-       source_note: "Tay thẳng; HLV 155–179°"}
-    - {feature_key: elbow_right,             min: 155.0, max: 180.0, unit: "°",
-       source_note: "Tay thẳng; HLV 156–178°"}
+    # 8 HLV: 109.7 – 110.4 / 113.7 / 133.0 – 134.7. V3.0 [100,135] -> V3.1 [110,135] (cận dưới siết 10°).
+    - {feature_key: knee_front_angle,        min: 110.0, max: 135.0, unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 110–133°, trung vị 114°; V3.0 [100,135]"}
+    # 8 HLV: 108.7 – 110.7 / 114.2 / 123.3 – 129.4. V3.0 [100,135] -> V3.1 [110,125] (siết cả hai đầu).
+    # HLV05 (129°) vượt nhẹ cận trên.
+    - {feature_key: knee_back_angle,         min: 110.0, max: 125.0, unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 111–123°, trung vị 114°; V3.0 [100,135]"}
+    # 8 HLV: 0.27 – 0.29 / 0.34 / 0.45 – 0.48. V3.0 [0.22,0.44] -> V3.1 [0.30,0.45] (≈13.5–20cm, body_scale ~45cm).
+    - {feature_key: hip_above_shoulder_norm, min: 0.30,  max: 0.45,  unit: ratio,
+       source_note: "V3.1: P10–P90 8 HLV 0.29–0.45; cận trên ~20cm theo giáo trình; V3.0 [0.22,0.44]"}
+    # 6 HLV: 154.8 – 157.6 / 164.1 / 172.3 – 178.6. V3.0 [155,180] -> V3.1 [160,180].
+    - {feature_key: elbow_left,              min: 160.0, max: 180.0, unit: "°",
+       source_note: "V3.1: 6 HLV P10 158°; cận trên 180 = duỗi thẳng; V3.0 [155,180]"}
+    # 7 HLV: 160.1 – 162.2 / 173.5 / 176.5 – 177.0. V3.0 [155,180] -> V3.1 [160,180].
+    - {feature_key: elbow_right,             min: 160.0, max: 180.0, unit: "°",
+       source_note: "V3.1: 7 HLV P10 162°; V3.0 [155,180]"}
 
   sprint_start:
-    # HLV (23 clip): 41 – 42 / 78 / 104 – 108. Giá trị ~105–108° = vẫn đang ở tư thế sẵn sàng
-    # (hông cao hơn vai) -> mốc "bật" HLV011/013/014 có thể bị gán SỚM. Giáo trình [35,65] làm 65% HLV rớt.
-    # TẠM THỜI lấy dải HLV; siết lại về ~[40,75] sau khi sửa mốc launch.
-    - {feature_key: at_trunk_angle_vertical, min: 40.0, max: 95.0, unit: "°",
-       source_note: "Dải HLV 41–98° (loại 3 clip nghi gán mốc sớm); giáo trình 35–65° chưa đo đúng thời điểm"}
-    # HLV: 5 – 17 / 39 / 59 – 62. Ba giá trị thấp nhất: HLV10 (5°), HLV012 (13°), HLV09 (15°).
-    - {feature_key: leg_ground_angle,        min: 20.0,  max: 65.0,  unit: "°",
-       source_note: "P10–P90 HLV 17–59°; hạ cận dưới 25 -> 20"}
-    # HLV: 55 – 83 / 109 / 146 – 178 (2 clip NaN).
-    - {feature_key: at_knee_front_angle,     min: 80.0,  max: 180.0, unit: "°",
-       source_note: "P10 HLV 83°; cận trên 180 = không giới hạn"}
-    # BỎ khỏi chấm điểm (INFO), lý do bằng số liệu HLV:
-    #   front_leg_full_extension: HLV đạt 4/21 (19%) — đo tại frame gia tốc cực đại, trong khi chân
-    #       duỗi hết xảy ra SAU đó -> cần đo max góc gối trong cửa sổ đạp (sửa code).
-    #   rear_leg_leaves_first:    thiếu dữ liệu 15/23 (65%); 8 clip đo được: 4 đạt/4 không.
-    #   arm_leg_opposition:       thiếu 9/23 (39%); HLV đạt 9/14 (64%).
-    #   first_step_timing:        thiếu 14/23 (61%) do fps thấp (<60); HLV -6…+2, ngoại lệ +18 frame.
+    # 8 HLV: 45.7 – 47.8 / 75.8 / 89.2 – 98.0. V3.0 [40,95] -> V3.1 [50,90].
+    # Phân tán lớn (SD 19°): HLV01 (45.7°) và HLV023 (98.0°) ra ngoài. Mốc "bật" vẫn có nghi vấn
+    # gán sớm ở một số clip (xem ghi chú V3.0) — siết thêm ~[40,75] sau khi sửa mốc launch.
+    - {feature_key: at_trunk_angle_vertical, min: 50.0, max: 90.0, unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 48–89°, trung vị 76°; V3.0 [40,95]"}
+    # 8 HLV: 26.3 – 29.0 / 38.3 / 47.4 – 52.0. V3.0 [20,65] -> V3.1 [30,45] (dải hẹp nhất, 15°).
+    # HLV07 (26°) và HLV01 (52°) ra ngoài — CẦN HLV duyệt.
+    - {feature_key: leg_ground_angle,        min: 30.0,  max: 45.0,  unit: "°",
+       source_note: "V3.1: P10–P90 8 HLV 29–47°, trung vị 38°; V3.0 [20,65]"}
+    # 6 HLV: 90.0 – 93.2 / 126.8 / 156.2 – 178.1. V3.0 [80,180] -> V3.1 [95,180] (cận trên 180 = không giới hạn).
+    - {feature_key: at_knee_front_angle,     min: 95.0,  max: 180.0, unit: "°",
+       source_note: "V3.1: 6 HLV P10 93°; cận trên 180 = không giới hạn; V3.0 [80,180]"}
+    # INFO (không chấm) — giữ nguyên lý do V3.0: front_leg_full_extension, rear_leg_leaves_first,
+    #   arm_leg_opposition, first_step_timing (đo sai mốc / thiếu dữ liệu 39–65%).
 
-  drive_phase:   # GIỮ NGUYÊN V2.8 — n<=6 clip có số liệu, trọng số pha = 0
+  drive_phase:   # GIỮ NGUYÊN V3.0/V2.8 — n<=6 clip có số liệu, trọng số pha = 0
     # Cần rà soát: step_length_trend của HLV âm (-0.84…-0.20; kỳ vọng dương), contact_position_convergence
     # luôn = 0.00 (nghi giá trị mặc định/lỗi tính), cadence_trend 2/3 clip ngoài khoảng.
     - {feature_key: step_length_trend,            min: -1.00, max: 1.00, unit: slope}
@@ -252,22 +267,22 @@ quality_gates:
   rear_ankle_conf_min:               0.30
 
 tolerance:
-  default: 12.0
+  default: 9.0                       # V3.0: 12.0
   overrides:
-    # vao_cho / static
-    knee_front_angle:             12.0
-    knee_back_angle:              12.0
-    hip_above_shoulder_norm:      0.12
-    wrist_width_ratio:            0.25
-    elbow_left:                   10.0
-    elbow_right:                  10.0
-    head_trunk_alignment:         20.0
+    # vao_cho / static   (V3.0 → V3.1)
+    knee_front_angle:             9.0     # 12.0
+    knee_back_angle:              9.0     # 12.0
+    hip_above_shoulder_norm:      0.09    # 0.12
+    wrist_width_ratio:            0.18    # 0.25
+    elbow_left:                   8.0     # 10.0
+    elbow_right:                  8.0     # 10.0
+    head_trunk_alignment:         14.0    # 20.0
     # sprint_start
-    at_trunk_angle_vertical:      15.0
-    leg_ground_angle:             15.0
-    at_knee_front_angle:          25.0
-    first_step_timing:            5.0
-    # drive_phase (giữ V2.8)
+    at_trunk_angle_vertical:      11.0    # 15.0
+    leg_ground_angle:             11.0    # 15.0
+    at_knee_front_angle:          16.0    # 25.0
+    first_step_timing:            5.0     # INFO — giữ nguyên
+    # drive_phase (giữ V2.8 — trọng số pha 0)
     step_length_trend:            0.5
     cadence_trend:                0.5
     contact_position_convergence: 0.5

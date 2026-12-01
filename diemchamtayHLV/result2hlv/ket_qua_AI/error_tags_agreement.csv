@@ -1,0 +1,12 @@
+﻿tag,n_A,n_B,n_ca_hai,kappa_AB,n_AI,precision,recall
+sprint_start.arm_leg_opposition:low,0,1,0,n<3,0,,
+sprint_start.at_trunk_angle_vertical:high,4,2,2,n<3,3,0.667,1.0
+sprint_start.first_step_timing:low,1,1,0,n<3,0,,
+sprint_start.leg_ground_angle:low,2,1,1,n<3,2,0.5,1.0
+static.hip_above_shoulder_norm:low,2,3,2,n<3,3,0.667,1.0
+static.knee_back_angle:high,6,4,4,0.747,6,0.667,1.0
+static.knee_front_angle:high,6,5,4,0.642,5,0.8,1.0
+static.knee_front_angle:low,2,0,0,n<3,0,,
+vao_cho.head_trunk_alignment:off,1,0,0,n<3,0,,
+vao_cho.knee_front_angle:high,0,1,0,n<3,0,,
+vao_cho.wrist_width_ratio:low,1,1,1,n<3,1,1.0,1.0

@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "video": "input_sssssssssss_20261123_164347.mov",
+  "fps": 59.91163475699558,
+  "total_frames": 678,
+  "phases": {
+    "static": {
+      "start_frame": 371,
+      "end_frame": 440
+    },
+    "sprint_start": {
+      "start_frame": 441,
+      "end_frame": 465
+    },
+    "drive_phase": {
+      "start_frame": 466,
+      "end_frame": 531
+    }
+  },
+  "reps": [
+    {
+      "phases": {
+        "vao_cho": {
+          "absent": true
+        },
+        "static": {
+          "start_frame": 371,
+          "end_frame": 440
+        },
+        "sprint_start": {
+          "start_frame": 441,
+          "end_frame": 465
+        },
+        "drive_phase": {
+          "start_frame": 466,
+          "end_frame": 531
+        }
+      }
+    }
+  ],
+  "marked_by": "auto",
+  "annotator_id": "",
+  "labeled_at": "2026-11-23T09:44:22+00:00",
+  "auto_meta": {
+    "model_version": "v5",
+    "created": "2026-11-23T09:44:22+00:00",
+    "boundary_conf": [
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "boundary_conf_raw": [
+      0.0,
+      0.5812,
+      0.9946,
+      0.9876,
+      0.9942
+    ],
+    "confidence_level": [
+      "thấp",
+      "cao",
+      "cao",
+      "cao",
+      "cao"
+    ],
+    "flags": [
+      "missing_phase"
+    ]
+  },
+  "auto_phases": {
+    "vao_cho": {
+      "absent": true
+    },
+    "static": {
+      "start_frame": 371,
+      "end_frame": 440
+    },
+    "sprint_start": {
+      "start_frame": 441,
+      "end_frame": 465
+    },
+    "drive_phase": {
+      "start_frame": 466,
+      "end_frame": 531
+    }
+  }
+}

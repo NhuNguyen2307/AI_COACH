@@ -20,5 +20,6 @@
       "end_frame": 264
     }
   },
-  "marked_by": "manual"
+  "marked_by": "manual",
+  "front_leg_override": "right"
 }

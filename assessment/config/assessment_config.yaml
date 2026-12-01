@@ -1,0 +1,144 @@
+# assessment/config/assessment_config.yaml
+# ------------------------------------------------------------------
+# NGƯỠNG "ĐẠT" ĐĂNG KÝ TRƯỚC. Chốt file này (git commit) TRƯỚC khi chạy bất kỳ đánh giá nào.
+# Sửa ngưỡng sau khi thấy kết quả = bị coi là chỉnh theo kết quả.
+# Các ngưỡng là mức tham khảo do trợ lý đề xuất, bạn có thể đổi — nhưng đổi TRƯỚC khi chạy.
+# ------------------------------------------------------------------
+
+seed: 42
+
+# --- Nhóm hiệu chuẩn ("8 HLV chuẩn") ---------------------------------
+# LƯU Ý ĐỐI CHIẾU (xem G3): header YAML V3.0 ghi hiệu chuẩn trên 15 clip độ phân giải thường
+# (HLV01-HLV10, 011-014, 023), KHÔNG phải 8 HLV. Hãy chốt MỘT định nghĩa rồi dùng nhất quán.
+calibration:
+  pool_hlv_ids: [HLV01, HLV02, HLV03, HLV04, HLV05, HLV07, HLV08, HLV023]
+  percentiles: [10, 90]
+  min_n: 6                    # số clip tối thiểu để một chỉ số được hiệu chuẩn (nested_loso mặc định 8)
+  exclude_low_res: false
+
+# --- Phân loại điểm (khớp config/system_config.yaml: feedback_thresholds) ---
+grades:
+  good: 85.0
+  warn: 60.0
+
+# --- A. Tính hợp lệ của điểm số -------------------------------------
+a1:
+  annotators: []              # ví dụ [HLV_A, HLV_B]; để trống = dùng tất cả người chấm trong labels.jsonl
+  icc_ratio_min: 0.90         # ICC(hệ thống+HLV) >= 90% ICC giữa HLV (tiêu chí sẵn có của validity_report)
+  ccc_lower_ci_min: 0.75
+  n_boot: 2000
+a2:
+  auc_min: 0.80
+  proxy_dose_deg: 25.0        # chế độ proxy: lệch có chủ đích (KHÔNG thay cho học viên thật)
+a3:
+  pass_threshold: 60.0        # điểm HLV < ngưỡng này = "không đạt"
+  auc_min: 0.85
+  sweep: [40, 45, 50, 55, 60, 65, 70, 75, 80]
+a4:
+  ceiling_score: 95.0
+  ceiling_fraction_max: 0.90  # >= 90% clip đạt >= 95 điểm => feature/pha "không phân biệt được"
+  overall_sd_min: 5.0
+a5:
+  doses: [0, 5, 10, 15, 20, 30]
+
+# --- B. Chống vòng lặp -----------------------------------------------
+b1:
+  select_k: 8
+  select_confidences: [high, medium]
+  leakage_gap_max: 10.0
+b2:
+  n_draws: 1000
+  k: 8
+  spearman_mean_min: 0.90
+  original_in_interval: 0.95
+b3:
+  k_values: [3, 4, 5, 6, 8, 10, 12, 15]
+  n_draws: 200
+  bound_sd_over_tol_max: 0.5      # cùng ngưỡng UNSTABLE của nested_loso
+  mean_score_change_max: 1.0      # điểm
+b4:
+  spearman_min: 0.90
+  grade_change_max: 0.10
+  tol_scales: [0.8, 1.2]
+  weight_delta: 0.10
+  range_shift_frac: 0.10
+  body_cm: [35, 45, 55]
+  percentile_pairs: [[5, 95], [10, 90], [25, 75]]
+b5:
+  textbook_yaml: "config/sport_configs/sprint_start (1).yaml"
+b6:
+  deff_warn: 2.0
+
+# --- C. Pose và đặc trưng --------------------------------------------
+c1:
+  pck_alpha: [0.1, 0.2]
+  pck_min: 0.90
+  frames_per_phase: 3
+c2:
+  mae_max_deg: 8.0              # tương đương dung sai YAML (~8-12°)
+  within_deg: [5, 10]
+c3:
+  models: {}                      # xem README: khai báo mô hình pose cần so
+c4:
+  accuracy_min: 0.95
+c5:
+  abs_delta_max: 2.0
+  within_frac_min: 0.95
+c6:
+  abs_delta_max: 3.0
+
+# --- D. Phân đoạn pha -------------------------------------------------
+d:
+  tol_ms: [50, 100, 200]
+  headline_ms: 200
+  oof_glob: "reports/oof_*.json"
+d2:
+  within_ms: [50, 100]
+  median_abs_ms_max: 100
+d3:
+  kappa_min: 0.80
+
+# --- E. Độ bền ---------------------------------------------------------
+e1:
+  n_clips: 6
+  heights: [720, 480, 360]
+  fps_list: [60, 30, 25]
+  score_drift_max: 5.0
+  frac_ok_min: 0.90
+e2:
+  bands_min_n: 2
+e3:
+  fps_targets: [30, 20]
+  launch_shift_ms_max: 50
+e4:
+  drift_tolerance: 15.0          # = robustness_drift_tolerance của system_config.yaml
+  view_angles: [0, 15, 30, 45]
+  scales: [0.7, 1.0, 1.5]
+  noise_px: [0, 2, 5, 10]
+  noise_seeds: 5
+e5:
+  shake_px: [0, 2, 5, 10, 20]
+  pan_px_per_s: [0, 20, 50, 100]
+  zoom_total: [1.0, 1.1, 1.2]
+  launch_shift_ms_max: 100
+
+# --- F. Phản hồi -------------------------------------------------------
+f1:
+  doses: [-30, -20, -10, 0, 10, 20, 30]
+  mde_max_deg: 20.0
+  false_alarm_max: 0.10
+  crosstalk_max: 5.0
+  detect_target: 0.8
+f2:
+  precision_min: 0.70
+  recall_min: 0.70
+  thresholds: [50, 60, 70]
+f3:
+  mean_min: 4.0
+
+# --- G. Vận hành -------------------------------------------------------
+g1:
+  n_clips: 3
+  max_abs_diff: 1.0e-6
+g2:
+  repeats: 3

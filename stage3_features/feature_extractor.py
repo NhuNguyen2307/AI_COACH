@@ -1145,7 +1145,7 @@ class FeatureExtractor:
         # --- Shoulder width (px) de normalize step length / contact offset ---
         sw_list: List[float] = []
         for nf in sliced_norm:
-            sw = nf.ratios.get("shoulder_width", float("nan")) * nf.body_scale
+            sw = nf.shoulder_px
             if not np.isnan(sw) and sw > 0:
                 sw_list.append(sw)
         shoulder_width_px = float(np.median(sw_list)) if sw_list else float("nan")
@@ -1216,14 +1216,13 @@ class FeatureExtractor:
             "knee_back_low_confidence": False,
             "rear_ankle_low_confidence": False,
         }
-        shoulder_widths = [
-            nf.ratios.get("shoulder_width", float("nan")) * nf.body_scale
-            for nf in normalized
-        ]
-        shoulder_arr = np.array(shoulder_widths, dtype=np.float64)
-        shoulder_arr = shoulder_arr[~np.isnan(shoulder_arr)]
-        if len(shoulder_arr):
-            flags["low_resolution"] = bool(float(np.nanmedian(shoulder_arr)) < 50.0)
+        # low_resolution: do dai than (vai->hong, px) du nho -> nguoi trong khung nho.
+        # Khong dung be rong vai: quay ngang vai bi co lai (xem tools/diag_lowres.py).
+        LOW_RES_BODY_PX = 110.0
+        body_arr = np.array([nf.body_scale for nf in normalized], dtype=np.float64)
+        body_arr = body_arr[np.isfinite(body_arr)]
+        if len(body_arr):
+            flags["low_resolution"] = bool(float(np.median(body_arr)) < LOW_RES_BODY_PX)
 
         def low_conf(joint_names, threshold, mode="mean"):
             misses = []

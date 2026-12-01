@@ -1,0 +1,101 @@
+{
+  "schema_version": 2,
+  "video": "input_kkkkkkk_20261125_093333.mov",
+  "fps": 59.84084880636605,
+  "total_frames": 376,
+  "phases": {
+    "vao_cho": {
+      "start_frame": 168,
+      "end_frame": 216
+    },
+    "static": {
+      "start_frame": 217,
+      "end_frame": 261
+    },
+    "sprint_start": {
+      "start_frame": 262,
+      "end_frame": 288
+    },
+    "drive_phase": {
+      "start_frame": 289,
+      "end_frame": 359
+    }
+  },
+  "reps": [
+    {
+      "phases": {
+        "vao_cho": {
+          "start_frame": 168,
+          "end_frame": 216
+        },
+        "static": {
+          "start_frame": 217,
+          "end_frame": 261
+        },
+        "sprint_start": {
+          "start_frame": 262,
+          "end_frame": 288
+        },
+        "drive_phase": {
+          "start_frame": 289,
+          "end_frame": 359
+        }
+      }
+    }
+  ],
+  "marked_by": "auto_reviewed",
+  "annotator_id": "",
+  "labeled_at": "2026-11-25T02:34:02+00:00",
+  "auto_meta": {
+    "model_version": "v5",
+    "created": "2026-11-25T02:34:02+00:00",
+    "boundary_conf": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "boundary_conf_raw": [
+      0.9172,
+      0.8576,
+      0.9338,
+      0.9872,
+      0.8986
+    ],
+    "confidence_level": [
+      "cao",
+      "cao",
+      "cao",
+      "cao",
+      "cao"
+    ],
+    "flags": [
+      "short_clip"
+    ]
+  },
+  "auto_phases": {
+    "vao_cho": {
+      "start_frame": 168,
+      "end_frame": 216
+    },
+    "static": {
+      "start_frame": 217,
+      "end_frame": 261
+    },
+    "sprint_start": {
+      "start_frame": 262,
+      "end_frame": 288
+    },
+    "drive_phase": {
+      "start_frame": 289,
+      "end_frame": 359
+    }
+  },
+  "review": {
+    "edits": [],
+    "seconds_spent": 10.64,
+    "accepted_all": true,
+    "source_file": "C:\\Users\\FPTSHOP\\Desktop\\KLTN_AI_COACH\\app_data\\sessions\\kkkkkkk_20261125_093333\\phases_auto.phases.json"
+  }
+}

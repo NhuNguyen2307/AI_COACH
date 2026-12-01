@@ -252,7 +252,7 @@ def _ang(nf: NormalizedFrame, keys: Sequence[str]) -> float:
 
 
 def _shoulder_px(nf: NormalizedFrame) -> float:
-    sw = nf.ratios.get("shoulder_width", float("nan")) * nf.body_scale
+    sw = nf.shoulder_px
     return float(sw) if (not np.isnan(sw) and sw > 0) else float("nan")
 
 

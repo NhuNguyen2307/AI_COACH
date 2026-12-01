@@ -2,18 +2,17 @@
 # -*- coding: utf-8 -*-
 """
 Minh họa 4 giai đoạn XUẤT PHÁT THẤP — khung xương + hình nộm 2D.
-ĐỒNG BỘ với sprint_start.yaml V2.4-FINAL.
+Đọc chuẩn trực tiếp từ config/sport_configs/sprint_start (1).yaml.
 
 CÁCH HOẠT ĐỘNG
 --------------
-* Script ĐỌC TRỰC TIẾP file YAML (fixed_reference_ranges, feature_specs,
-  feature_weights, phase_weights). Nếu không tìm thấy YAML hoặc thiếu PyYAML
-  sẽ dùng bản sao nhúng sẵn của V2.4 (FALLBACK_SPEC bên dưới).
+* Script đọc YAML theo đường dẫn tính từ vị trí file này, không phụ thuộc thư
+  mục PowerShell hiện tại. Nếu buộc phải dùng cấu hình dự phòng, sẽ in cảnh báo.
 * Tư thế dựng bằng ĐỘNG HỌC THUẬN (khai báo góc + độ dài đoạn) rồi ĐO LẠI góc
   từ chính hình vẽ -> so với khoảng chuẩn YAML -> ✓/✗.
 * Dưới mỗi pha có BẢNG ĐẶC TRƯNG: giá trị đo, khoảng chuẩn, level (P/S/I),
   weight, kết quả. Đặc trưng không thể hiện được trên 1 khung hình 2D
-  (wrist_width_ratio, cadence_trend, ...) được ghi rõ là "không minh họa".
+  (cadence_trend, ...) được ghi rõ là "không minh họa".
 
 THAY ĐỔI V2.4 SO VỚI V2.3
 -------------------------
@@ -25,11 +24,16 @@ THAY ĐỔI V2.4 SO VỚI V2.3
 4. sprint_start: at_knee_front_angle [70,180].
 5. Tolerance: knee_front 30, trunk_thigh 25.
 
-Chạy:  python draw_sprint_start_phases.py [đường_dẫn_yaml]   (hiện + lưu PNG)
-       python draw_sprint_start_phases.py --no-show          (chỉ lưu PNG)
+Lưu ý: Đây là tư thế mẫu 2D được dựng theo YAML, không phải pose trích từ video.
+Góc INFO được ghi là tham khảo và không chấm đạt/lệch.
 """
 import os
 import sys
+
+# Windows PowerShell may use cp1252; keep Vietnamese report output from aborting
+# after the PNG has already been saved.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(errors="replace")
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -41,7 +45,8 @@ plt.rcParams["font.family"] = "DejaVu Sans"  # có đủ dấu tiếng Việt
 # ======================================================================
 # 0. SPEC (đọc từ YAML, có fallback V2.4)
 # ======================================================================
-DEFAULT_YAML = "config/sport_configs/sprint_start.yaml"
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DEFAULT_YAML = os.path.join(PROJECT_ROOT, "config", "sport_configs", "sprint_start (1).yaml")
 
 # feature: (min, max, level, weight)
 FALLBACK_SPEC = {
@@ -106,8 +111,8 @@ def load_spec(path):
         spec = {"phase_weights": {k: float(v) for k, v in cfg["phase_weights"].items()},
                 "features": feats}
         return spec, f"YAML: {path}"
-    except Exception as exc:  # thiếu file / thiếu PyYAML / sai cấu trúc
-        return FALLBACK_SPEC, f"bản nhúng V2.4 (không đọc được YAML: {type(exc).__name__})"
+    except Exception as exc:  # báo rõ nếu phải dùng fallback, tránh tưởng đã đọc YAML
+        return FALLBACK_SPEC, f"CẢNH BÁO: fallback V2.4 (không đọc được {path}: {type(exc).__name__}: {exc})"
 
 
 _args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -135,6 +140,8 @@ def unit_of(feat):
 
 def in_range(phase, feat, val):
     lo, hi = rng(phase, feat)
+    if lo is None or hi is None:
+        return None  # INFO feature: intentionally has no scoring range
     return lo - 1e-9 <= val <= hi + 1e-9
 
 
@@ -291,14 +298,19 @@ def draw_torso(ax, hip, shoulder, z):
 
 def draw_skeleton(ax, J, head_center):
     lines = [[J["hip"], J["shoulder"]], [J["shoulder"], head_center]]
-    for leg in (J["leg_far"], J["leg_near"]):
-        lines.append([leg["hip"], leg["knee"], leg["ankle"], leg["toe"]])
     for arm in (J["arm_far"], J["arm_near"]):
         lines.append([arm["shoulder"], arm["elbow"], arm["wrist"]])
     for pts in lines:
         xs, ys = zip(*pts)
         ax.plot(xs, ys, color="white", lw=6.5, solid_capstyle="round", zorder=30)
         ax.plot(xs, ys, color=BONE, lw=3.4, solid_capstyle="round", zorder=31)
+    # Tô chân xa khác màu để các đoạn chân bắt chéo trong hình chiếu vẫn tách bạch.
+    for side, color in (("leg_far", "#0F766E"), ("leg_near", BONE)):
+        leg = J[side]
+        pts = [leg["hip"], leg["knee"], leg["ankle"], leg["toe"]]
+        xs, ys = zip(*pts)
+        ax.plot(xs, ys, color="white", lw=6.5, solid_capstyle="round", zorder=30)
+        ax.plot(xs, ys, color=color, lw=3.4, solid_capstyle="round", zorder=31)
     joints = [J["hip"], J["shoulder"], head_center]
     for leg in (J["leg_far"], J["leg_near"]):
         joints += [leg["knee"], leg["ankle"], leg["toe"]]
@@ -331,19 +343,31 @@ def draw_ground(ax, x0, x1):
     ax.plot([x0, x1], [0, 0], color="#7F2F1E", lw=2.2, zorder=2.3)
 
 
-def draw_block(ax, foot):
+def draw_block(ax, foot, color):
+    """Bàn đạp gọn, có mặt nghiêng nổi màu và bệ cố định trên đường chạy."""
     u = (foot["toe"] - foot["ankle"])
     u = u / np.linalg.norm(u)
     ns = np.array([u[1], -u[0]])
-    a = foot["ankle"] - u * 0.04 + ns * 0.07
-    b = foot["toe"] + u * 0.05 + ns * 0.07
-    pad = [a, b, b + ns * 0.07, a + ns * 0.07]
-    ax.add_patch(Polygon(pad, closed=True, fc="#F59E0B", ec=OUTLINE, lw=1.5, zorder=1.6))
+    a = foot["ankle"] - u * 0.02 + ns * 0.07
+    b = foot["toe"] + u * 0.02 + ns * 0.07
     top_a, top_b = a + ns * 0.07, b + ns * 0.07
-    brace = [top_a, top_b, np.array([top_b[0] + 0.05, 0.0]), np.array([top_a[0] - 0.55, 0.0])]
-    ax.add_patch(Polygon(brace, closed=True, fc="#9CA3AF", ec=OUTLINE, lw=1.2, zorder=1.5))
-    ax.add_patch(Rectangle((top_a[0] - 0.65, 0.0), (b[0] - top_a[0]) + 0.85, 0.07,
-                           fc="#4B5563", ec=OUTLINE, lw=1.2, zorder=2.4))
+    # Bệ nằm sát mặt đường; thanh đỡ ngắn nối bệ với mặt bàn đạp nghiêng.
+    base_y = 0.035
+    base_x = min(a[0], b[0]) - 0.20
+    base_w = abs(b[0] - a[0]) + 0.40
+    ax.add_patch(Rectangle((base_x, 0.0), base_w, base_y,
+                           fc="#475569", ec="#1E293B", lw=1.0, zorder=2.30))
+    pedal_mid = (top_a + top_b) / 2
+    support_x = (base_x + base_x + base_w) / 2
+    support = [np.array([support_x - 0.045, base_y]),
+               np.array([support_x + 0.045, base_y]),
+               pedal_mid + np.array([0.045, 0.0]),
+               pedal_mid - np.array([0.045, 0.0])]
+    ax.add_patch(Polygon(support, closed=True, fc="#94A3B8",
+                         ec="#334155", lw=1.0, zorder=2.32))
+    # Mặt đạp nghiêng nổi màu, đặt ngay dưới đế giày để thấy điểm tiếp xúc.
+    ax.add_patch(Polygon([a, b, top_b, top_a], closed=True,
+                         fc=color, ec="#FFFFFF", lw=1.5, zorder=2.35))
 
 
 # ======================================================================
@@ -370,6 +394,9 @@ def draw_angle(ax, v, a, b, r, color, text_xy, name, phase=None, feat=None, ha="
     value = interior(v, a, b)
     if phase is None:
         txt = f"{name} = {value:.0f}°"
+    elif rng(phase, feat)[0] is None or rng(phase, feat)[1] is None:
+        rec(phase, feat, value)
+        txt = f"{name} = {value:.0f}°\ntham khảo · chưa có chuẩn chấm"
     else:
         lo, hi = rng(phase, feat)
         ok = in_range(phase, feat, value)
@@ -385,9 +412,9 @@ def draw_angle(ax, v, a, b, r, color, text_xy, name, phase=None, feat=None, ha="
 # 5. CÁC TƯ THẾ
 # ======================================================================
 def pose_on_marks():
-    """PHA 1 — VÀO CHỖ: knee_front ∈ [30,85], knee_back ∈ [30,95],
-    trunk_thigh ∈ [30,110]; tay duỗi chống đất."""
-    t, trunk_thigh, Kf, Kb = 50.0, 60.0, 65.0, 90.0
+    """PHA 1 — VÀO CHỖ; góc gối chọn giữa dải V3.1, tay chống đất."""
+    # Chọn góc gối sau thoáng hơn nhưng vẫn trong dải V3.1 [35°, 60°].
+    t, trunk_thigh, Kf, Kb = 50.0, 60.0, 52.5, 55.0
     hip = np.zeros(2)
     shoulder = hip + TORSO * ang(t)
     thigh_f = t - trunk_thigh
@@ -398,15 +425,18 @@ def pose_on_marks():
     back = leg_fk(hip, thigh_b, Kb, foot_dir=-30.0)
     J = dict(hip=hip, shoulder=shoulder, leg_near=front, leg_far=back)
     shift_pose(J, np.array([0.0, -ground]))
+    # Tách chi xa khỏi chi gần trong hình chiếu 2D; phép tịnh tiến không đổi góc.
+    for key in ("hip", "knee", "ankle", "toe"):
+        J["leg_far"][key] = J["leg_far"][key] + np.array([-0.10, 0.0])
     J["arm_near"] = arm_to_ground(J["shoulder"])
-    J["arm_far"] = arm_to_ground(J["shoulder"] + np.array([-0.08, 0.0]))
-    return J, dict(head_dir=62.0, face_dir=-8.0, trunk_dir=t)
+    J["arm_far"] = arm_to_ground(J["shoulder"] + np.array([-0.32, 0.0]))
+    return J, dict(head_dir=90.0, face_dir=-8.0, trunk_dir=t)
 
 
 def pose_set():
-    """PHA 2 — SẴN SÀNG (V2.4): knee_front ∈ [60,180], knee_back ∈ [90,155],
-    hip_above ∈ [0.3,2.0], trunk_thigh ∈ [10,110]."""
-    r, trunk_thigh, Kf, Kb = 0.50, 21.0, 90.0, 130.0
+    """PHA 2 — SẴN SÀNG; gối và độ cao hông chọn giữa dải V3.1."""
+    # Đại diện gần trung tâm các khoảng V3.1: hông 0.375, gối 122°/117°.
+    r, trunk_thigh, Kf, Kb = 0.375, 21.0, 122.0, 117.0
     t = -np.degrees(np.arcsin(r))
     hip = np.zeros(2)
     shoulder = hip + TORSO * ang(t)
@@ -421,15 +451,17 @@ def pose_set():
     ground = front["toe"][1] - GROUND_CLEAR
     J = dict(hip=hip, shoulder=shoulder, leg_near=front, leg_far=best)
     shift_pose(J, np.array([0.0, -ground]))
+    for key in ("hip", "knee", "ankle", "toe"):
+        J["leg_far"][key] = J["leg_far"][key] + np.array([-0.10, 0.0])
     J["arm_near"] = arm_to_ground(J["shoulder"])
-    J["arm_far"] = arm_to_ground(J["shoulder"] + np.array([-0.08, 0.0]))
+    J["arm_far"] = arm_to_ground(J["shoulder"] + np.array([-0.32, 0.0]))
     return J, dict(head_dir=70.0, face_dir=-18.0, trunk_dir=t, r=r)
 
 
 def pose_explosive():
-    """PHA 3 — BỘC PHÁT: at_trunk ∈ [35,115], leg_ground ∈ [25,65],
-    at_knee_front ∈ [70,180] (chân lăng), chân đạp duỗi gần thẳng."""
-    lean = 45.0
+    """PHA 3 — BỘC PHÁT; thân, chân đạp và chân lăng theo dải V3.1."""
+    # Góc thân so với phương thẳng đứng = 65°, nằm giữa chuẩn [50°, 90°].
+    lean = 65.0
     t = 90.0 - lean
     hip = np.zeros(2)
     shoulder = hip + TORSO * ang(t)
@@ -491,13 +523,21 @@ def record_arms(phase, J):
             rec(phase, feat, interior(arm["elbow"], arm["shoulder"], arm["wrist"]))
 
 
+def record_wrist_width(phase, J):
+    """Ước lượng khoảng cách hai cổ tay / bề rộng vai trong hình chiếu 2D."""
+    if "wrist_width_ratio" in SPEC["features"][phase]:
+        wrist_gap = np.linalg.norm(J["arm_near"]["wrist"] - J["arm_far"]["wrist"])
+        rec(phase, "wrist_width_ratio", wrist_gap / 0.40)  # shoulder width in mannequin units
+
+
 def phase1(ax):
     P = "vao_cho"
     setup_axes(ax, "1. Vào chỗ (On your marks)",
-               "Gối sau chạm đất · hông thấp hơn vai · tay chống đất")
+               "Gối sau chạm đất · tay chống đất · bàn đạp cam: trước / xanh: sau")
     J, m = pose_on_marks()
     center_x(J, 0.35)
-    draw_block(ax, J["leg_near"]); draw_block(ax, J["leg_far"])
+    draw_block(ax, J["leg_near"], "#D97706")
+    draw_block(ax, J["leg_far"], "#0891B2")
     hc = draw_mannequin(ax, J, m["head_dir"], m["face_dir"])
     f, b = J["leg_near"], J["leg_far"]
     ax.add_patch(Circle(b["knee"] + np.array([0, -0.12]), 0.05,
@@ -509,15 +549,17 @@ def phase1(ax):
     draw_angle(ax, b["knee"], b["hip"], b["ankle"], 0.42, COL_KNEE_B,
                (b["knee"][0] - 0.75, b["knee"][1] + 0.95), "knee_back", P, "knee_back_angle")
     record_arms(P, J)
+    record_wrist_width(P, J)
     rec(P, "head_trunk_alignment", interior(J["shoulder"], J["hip"], hc))
 
 
 def phase2(ax):
     P = "static"
-    setup_axes(ax, "2. Sẵn sàng (Set)")
+    setup_axes(ax, "2. Sẵn sàng (Set)", "Bàn đạp cam: chân trước · xanh: chân sau")
     J, m = pose_set()
     center_x(J, 0.35)
-    draw_block(ax, J["leg_near"]); draw_block(ax, J["leg_far"])
+    draw_block(ax, J["leg_near"], "#D97706")
+    draw_block(ax, J["leg_far"], "#0891B2")
     draw_mannequin(ax, J, m["head_dir"], m["face_dir"])
     f, b = J["leg_near"], J["leg_far"]
     hip, sh = J["hip"], J["shoulder"]
@@ -541,6 +583,7 @@ def phase2(ax):
     draw_angle(ax, b["knee"], b["hip"], b["ankle"], 0.42, COL_KNEE_B,
                (b["knee"][0] - 1.1, b["knee"][1] + 0.7), "knee_back", P, "knee_back_angle")
     record_arms(P, J)
+    record_wrist_width(P, J)
 
 
 def phase3(ax):
@@ -565,14 +608,13 @@ def phase3(ax):
                (swing["knee"][0] - 1.0, swing["knee"][1] + 1.0),
                "at_knee_front", P, "at_knee_front_angle")
 
-    # front_leg_full_extension (boolean, SECONDARY): gối chân đạp ≥ 170°
+    # front_leg_full_extension là INFO trong YAML: chỉ ghi số đo tham khảo.
     ext = interior(push["knee"], push["hip"], push["ankle"])
-    passed = ext >= 170.0
-    rec(P, "front_leg_full_extension", 1.0 if passed else 0.0)
+    rec(P, "front_leg_full_extension", 1.0 if ext >= 170.0 else 0.0)
     ax.scatter([push["knee"][0]], [push["knee"][1]], s=260, facecolors="none",
                edgecolors=COL_EXT, linewidths=2.6, zorder=33)
     label(ax, (push["knee"][0] - 1.35, push["knee"][1] + 0.95),
-          f"gối chân đạp = {ext:.0f}°\nfront_leg_full_extension  {'✓' if passed else '✗'}",
+          f"gối chân đạp = {ext:.0f}°\nchỉ minh họa · không chấm điểm",
           COL_EXT, anchor=push["knee"])
 
     # leg_ground_angle
@@ -713,6 +755,9 @@ def print_report():
             v = ROWS[phase].get(feat)
             if v is None:
                 res, vs = ("info" if level == "INFO" else "không minh họa"), "—"
+            elif level == "INFO" or lo is None or hi is None:
+                res = "tham khảo"
+                vs = f"{v:.2f}"
             else:
                 res = "OK" if in_range(phase, feat, v) else "LỆCH CHUẨN"
                 vs = f"{v:.2f}"
@@ -728,7 +773,7 @@ def main():
     fig = plt.figure(figsize=(18, 17.5), facecolor="#F8FAFC")
     gs = GridSpec(4, 2, figure=fig, height_ratios=[3.2, 1.3, 3.2, 1.3],
                   hspace=0.22, wspace=0.06, left=0.03, right=0.97, top=0.895, bottom=0.04)
-    fig.suptitle("MÔ PHỎNG 4 GIAI ĐOẠN XUẤT PHÁT THẤP (THEO SPEC sprint_start V2.4-FINAL)",
+    fig.suptitle("PHÂN TÍCH KỸ THUẬT XUẤT PHÁT THẤP · 4 GIAI ĐOẠN",
                  fontsize=19, fontweight="bold", color="#0F172A", y=0.985)
     pw = SPEC["phase_weights"]
     fig.text(0.5, 0.955,
@@ -750,7 +795,7 @@ def main():
              "giá trị đo từ chính hình vẽ · lv: P=PRIMARY, S=SECONDARY, I=INFO · "
              f"nguồn spec: {SPEC_SRC}",
              ha="center", fontsize=9.5, color="#475569")
-    out = "4_phases_mannequin_Spec_v2.4.png"
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sprint_start_4_phases.png")
     plt.savefig(out, dpi=170, bbox_inches="tight", facecolor=fig.get_facecolor())
     print(f"Đã lưu ảnh: {out}")
     print_report()

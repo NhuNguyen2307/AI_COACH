@@ -1,0 +1,1 @@
+{"video": "coach_HLV06_running_v001.mp4", "fps": 15.0, "total_frames": 287, "phases": {"vao_cho": {"start_frame": 182, "end_frame": 196}, "static": {"start_frame": 196, "end_frame": 262}, "sprint_start": {"start_frame": 263, "end_frame": 272}, "drive_phase": {"start_frame": 272, "end_frame": 284}}, "marked_by": "manual", "front_leg_override": "right"}

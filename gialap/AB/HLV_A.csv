@@ -1,0 +1,24 @@
+﻿code,overall_score,vao_cho,static,sprint_start,error_tags,notes,is_synthetic
+C001,31,36,27,32,vao_cho.knee_back_angle:low;vao_cho.wrist_width_ratio:low;vao_cho.elbow:low;sprint_start.leg_ground_angle:high,[SYNTHETIC - du lieu gia lap],1
+C002,80,73,78,83,vao_cho.head_trunk_alignment:off;static.knee_back_angle:high;sprint_start.at_trunk_angle_vertical:high;sprint_start.rear_leg_leaves_first:low,[SYNTHETIC - du lieu gia lap],1
+C003,67,63,67,68,vao_cho.knee_front_angle:high;vao_cho.knee_back_angle:low;static.knee_front_angle:low;static.hip_above_shoulder_norm:high,[SYNTHETIC - du lieu gia lap],1
+C004,48,44,47,49,vao_cho.knee_front_angle:low;vao_cho.knee_back_angle:high;vao_cho.wrist_width_ratio:low;vao_cho.elbow:low;vao_cho.head_trunk_alignment:off;sprint_start.at_trunk_angle_vertical:low,[SYNTHETIC - du lieu gia lap],1
+C005,72,74,74,72,vao_cho.wrist_width_ratio:high;vao_cho.elbow:low;static.knee_front_angle:low;static.knee_front_angle:high,[SYNTHETIC - du lieu gia lap],1
+C006,84,88,79,85,vao_cho.knee_back_angle:high;vao_cho.trunk_thigh_angle:high,[SYNTHETIC - du lieu gia lap],1
+C007,69,62,69,66,vao_cho.wrist_width_ratio:low;vao_cho.trunk_thigh_angle:low;static.elbow:low,[SYNTHETIC - du lieu gia lap],1
+C008,59,58,54,55,vao_cho.knee_back_angle:high;vao_cho.trunk_thigh_angle:low;sprint_start.leg_ground_angle:high,[SYNTHETIC - du lieu gia lap],1
+C009,95,87,100,100,vao_cho.knee_front_angle:high;sprint_start.arm_leg_opposition:low,[SYNTHETIC - du lieu gia lap],1
+C010,75,76,69,63,vao_cho.trunk_thigh_angle:high;sprint_start.front_leg_full_extension:low;sprint_start.rear_leg_leaves_first:low,[SYNTHETIC - du lieu gia lap],1
+C011,100,100,97,100,vao_cho.wrist_width_ratio:high;static.hip_above_shoulder_norm:low,[SYNTHETIC - du lieu gia lap],1
+C012,47,53,48,45,vao_cho.knee_front_angle:low;vao_cho.knee_back_angle:low;vao_cho.knee_back_angle:high;static.knee_front_angle:low;static.knee_back_angle:low;sprint_start.front_leg_full_extension:low,[SYNTHETIC - du lieu gia lap],1
+C013,97,92,88,95,vao_cho.knee_front_angle:high;static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C014,78,85,83,70,vao_cho.elbow:low;static.knee_front_angle:high;static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C015,62,64,69,60,vao_cho.knee_back_angle:low;vao_cho.knee_back_angle:high;vao_cho.elbow:low;sprint_start.leg_ground_angle:high,[SYNTHETIC - du lieu gia lap],1
+C016,56,56,52,50,vao_cho.knee_front_angle:high;vao_cho.knee_back_angle:low;vao_cho.elbow:low;static.knee_back_angle:high;static.hip_above_shoulder_norm:low;sprint_start.first_step_timing:high,[SYNTHETIC - du lieu gia lap],1
+C017,58,62,50,57,vao_cho.knee_front_angle:low;vao_cho.knee_back_angle:high;vao_cho.trunk_thigh_angle:high;static.knee_back_angle:high;sprint_start.arm_leg_opposition:low;sprint_start.leg_ground_angle:low,[SYNTHETIC - du lieu gia lap],1
+C018,71,67,72,59,vao_cho.trunk_thigh_angle:high;vao_cho.elbow:low;vao_cho.head_trunk_alignment:off;sprint_start.at_trunk_angle_vertical:high;sprint_start.leg_ground_angle:low;sprint_start.leg_ground_angle:high,[SYNTHETIC - du lieu gia lap],1
+C019,89,97,89,93,vao_cho.knee_back_angle:high;vao_cho.elbow:low;static.knee_back_angle:low;static.hip_above_shoulder_norm:low,[SYNTHETIC - du lieu gia lap],1
+C020,88,82,97,81,vao_cho.trunk_thigh_angle:low,[SYNTHETIC - du lieu gia lap],1
+C021,80,79,82,81,sprint_start.at_trunk_angle_vertical:high,[SYNTHETIC - du lieu gia lap],1
+C022,89,89,92,86,vao_cho.knee_front_angle:low;vao_cho.wrist_width_ratio:high;sprint_start.first_step_timing:low,[SYNTHETIC - du lieu gia lap],1
+C023,89,92,95,85,vao_cho.knee_front_angle:low;vao_cho.knee_front_angle:high;vao_cho.knee_back_angle:high;vao_cho.wrist_width_ratio:high;static.knee_front_angle:high,[SYNTHETIC - du lieu gia lap],1

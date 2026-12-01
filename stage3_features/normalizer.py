@@ -59,6 +59,8 @@ class NormalizedFrame:
     # 0 = đo cổ chân trực tiếp (có foot_index), 1 = xấp xỉ từ ống chân.
     # Tách khỏi angles để mean/std góc không bị kéo bởi cờ 0/1.
     ankle_is_approx: float = 0.0
+    # Be rong vai THAT (pixel), khong chia scale. Dung cho quality flag va nguong su kien.
+    shoulder_px: float = float("nan")
 
     def to_flat_dict(self) -> Dict:
         d = {
@@ -266,6 +268,12 @@ class Normalizer:
             return float(numer / scale_vertical)
 
         both_shoulders = ("left_shoulder", "right_shoulder")
+        shoulder_px_val = (
+            float(shoulder_width_px)
+            if np.isfinite(shoulder_width_px)
+            and _joints_confident(pose, both_shoulders, self.min_joint_conf)
+            else float("nan")
+        )
         both_hips = ("left_hip", "right_hip")
         both_wrists = ("left_wrist", "right_wrist")
         both_ankles = ("left_ankle", "right_ankle")
@@ -382,6 +390,7 @@ class Normalizer:
             is_valid=is_valid,
             invalid_reason=invalid_reason,
             ankle_is_approx=ankle_is_approx,
+            shoulder_px=shoulder_px_val,
         )
 
     @staticmethod

@@ -102,6 +102,9 @@ class ScoreReport:
     is_scored: bool = True
     phase_mismatch: bool = False
     notes: List[str] = field(default_factory=list)
+    # True = điểm chỉ dựa trên một PHẦN chỉ số đo được (< MIN_SCORED_RATIO). Chỉ dành cho pha THAM KHẢO
+    # (Chạy lao): hiển thị để huấn luyện viên xem, KHÔNG BAO GIỜ đi vào điểm tổng (xem core/pipeline.py).
+    is_partial: bool = False
 
     def get(self, feature_key: str) -> Optional[FeatureScore]:
         for fs in self.feature_scores:
@@ -354,6 +357,9 @@ class Scorer:
             default_scoring_type="slope",
             fps_actual=self._fps_of(bundle),
             quality_flags=dict(bundle.quality_flags or {}),
+            # Chạy lao là pha THAM KHẢO (trọng số 0): vẫn cho điểm khi chỉ đo được một phần chỉ số
+            # (video thật hay mất người khỏi khung). Điểm này mang cờ is_partial và không vào điểm tổng.
+            min_scored_ratio=0.0,
         )
 
     def _sprint_student_values(self, bundle: FeatureBundle) -> Dict[str, float]:
@@ -451,6 +457,7 @@ class Scorer:
         default_scoring_type: str = "range",
         fps_actual: Optional[float] = None,
         quality_flags: Optional[Dict[str, bool]] = None,
+        min_scored_ratio: Optional[float] = None,
     ) -> ScoreReport:
         feature_scores: List[FeatureScore] = []
         unscored: List[str] = []
@@ -555,14 +562,16 @@ class Scorer:
             feature_scores=feature_scores,
             unscored_features=unscored,
         )
-        self._refresh_aggregates(report, reference_ranges)
+        self._refresh_aggregates(report, reference_ranges, min_scored_ratio)
         return report
 
     def _refresh_aggregates(
         self,
         report: ScoreReport,
         reference_ranges: Dict[str, ReferenceRange],
+        min_scored_ratio: Optional[float] = None,
     ) -> None:
+        threshold = MIN_SCORED_RATIO if min_scored_ratio is None else float(min_scored_ratio)
         valid = [
             fs for fs in report.feature_scores
             if not fs.is_info_only and np.isfinite(fs.score_0_100)
@@ -586,7 +595,7 @@ class Scorer:
 
         report.is_scored = (
             bool(expected)
-            and ratio >= MIN_SCORED_RATIO
+            and ratio >= threshold
             and bool(valid)
             and not has_primary_missing
         )
@@ -604,6 +613,12 @@ class Scorer:
             1 for fs in report.feature_scores
             if fs.level == "SECONDARY" and np.isfinite(fs.score_0_100) and fs.score_0_100 < 60.0
         )
+        if report.is_scored and ratio < MIN_SCORED_RATIO:
+            report.is_partial = True
+            report.notes.append(
+                f"Tham khảo: điểm chỉ dựa trên {len(valid)}/{len(expected)} chỉ số đo được "
+                "(chưa đủ để coi là kết quả đầy đủ)"
+            )
         if not report.is_scored:
             if has_primary_missing:
                 report.notes.append(
@@ -639,3 +654,5 @@ class Scorer:
         return float(
             sum(fs.score_0_100 * fs.weight for fs in valid) / total_weight
         )
+
+

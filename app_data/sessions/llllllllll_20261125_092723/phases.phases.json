@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "video": "input_llllllllll_20261125_092723.mov",
+  "fps": 59.95466565923687,
+  "total_frames": 529,
+  "phases": {
+    "vao_cho": {
+      "start_frame": 213,
+      "end_frame": 299
+    },
+    "static": {
+      "start_frame": 300,
+      "end_frame": 361
+    },
+    "sprint_start": {
+      "start_frame": 362,
+      "end_frame": 387
+    },
+    "drive_phase": {
+      "start_frame": 388,
+      "end_frame": 448
+    }
+  },
+  "reps": [
+    {
+      "phases": {
+        "vao_cho": {
+          "start_frame": 213,
+          "end_frame": 299
+        },
+        "static": {
+          "start_frame": 300,
+          "end_frame": 361
+        },
+        "sprint_start": {
+          "start_frame": 362,
+          "end_frame": 387
+        },
+        "drive_phase": {
+          "start_frame": 388,
+          "end_frame": 448
+        }
+      }
+    }
+  ],
+  "marked_by": "auto_reviewed",
+  "annotator_id": "",
+  "labeled_at": "2026-11-25T02:28:01+00:00",
+  "auto_meta": {
+    "model_version": "v5",
+    "created": "2026-11-25T02:28:01+00:00",
+    "boundary_conf": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "boundary_conf_raw": [
+      0.8386,
+      0.9539,
+      0.8987,
+      0.8379,
+      0.8678
+    ],
+    "confidence_level": [
+      "cao",
+      "cao",
+      "cao",
+      "cao",
+      "cao"
+    ],
+    "flags": []
+  },
+  "auto_phases": {
+    "vao_cho": {
+      "start_frame": 280,
+      "end_frame": 299
+    },
+    "static": {
+      "start_frame": 300,
+      "end_frame": 361
+    },
+    "sprint_start": {
+      "start_frame": 362,
+      "end_frame": 387
+    },
+    "drive_phase": {
+      "start_frame": 388,
+      "end_frame": 448
+    }
+  },
+  "review": {
+    "edits": [
+      {
+        "boundary": 0,
+        "from": 280,
+        "to": 277
+      },
+      {
+        "boundary": 0,
+        "from": 277,
+        "to": 273
+      },
+      {
+        "boundary": 0,
+        "from": 273,
+        "to": 271
+      },
+      {
+        "boundary": 0,
+        "from": 271,
+        "to": 267
+      },
+      {
+        "boundary": 0,
+        "from": 267,
+        "to": 263
+      },
+      {
+        "boundary": 0,
+        "from": 263,
+        "to": 259
+      },
+      {
+        "boundary": 0,
+        "from": 259,
+        "to": 254
+      },
+      {
+        "boundary": 0,
+        "from": 254,
+        "to": 251
+      },
+      {
+        "boundary": 0,
+        "from": 251,
+        "to": 250
+      },
+      {
+        "boundary": 0,
+        "from": 250,
+        "to": 247
+      },
+      {
+        "boundary": 0,
+        "from": 247,
+        "to": 242
+      },
+      {
+        "boundary": 0,
+        "from": 242,
+        "to": 237
+      },
+      {
+        "boundary": 0,
+        "from": 237,
+        "to": 236
+      },
+      {
+        "boundary": 0,
+        "from": 236,
+        "to": 235
+      },
+      {
+        "boundary": 0,
+        "from": 235,
+        "to": 234
+      },
+      {
+        "boundary": 0,
+        "from": 234,
+        "to": 232
+      },
+      {
+        "boundary": 0,
+        "from": 232,
+        "to": 231
+      },
+      {
+        "boundary": 0,
+        "from": 231,
+        "to": 226
+      },
+      {
+        "boundary": 0,
+        "from": 226,
+        "to": 223
+      },
+      {
+        "boundary": 0,
+        "from": 223,
+        "to": 221
+      },
+      {
+        "boundary": 0,
+        "from": 221,
+        "to": 218
+      },
+      {
+        "boundary": 0,
+        "from": 218,
+        "to": 214
+      },
+      {
+        "boundary": 0,
+        "from": 214,
+        "to": 213
+      }
+    ],
+    "seconds_spent": 13.78,
+    "accepted_all": false,
+    "source_file": "C:\\Users\\FPTSHOP\\Desktop\\KLTN_AI_COACH\\app_data\\sessions\\llllllllll_20261125_092723\\phases_auto.phases.json"
+  }
+}

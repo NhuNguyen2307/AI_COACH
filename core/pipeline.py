@@ -885,10 +885,11 @@ class Pipeline:
             if hasattr(self.plugin, "phase_weights")
             else {}
         )
+        # Điểm MỘT PHẦN (is_partial, pha tham khảo) không bao giờ được đếm, kể cả khi YAML đặt trọng số > 0.
         n_scored = sum(
             1
             for phase, sp in sub_phase_results.items()
-            if sp.is_scored and _phase_weights_map.get(phase, 1.0) > 0
+            if sp.is_scored and _phase_weights_map.get(phase, 1.0) > 0 and not self._is_partial(sp)
         )
         overall = self._aggregate_overall(sub_phase_results)
 
@@ -1067,6 +1068,12 @@ class Pipeline:
         return sub
 
     # ------------------------------------------------------------------
+    @staticmethod
+    def _is_partial(sp: SubPhaseResult) -> bool:
+        """Điểm chỉ dựa trên một phần chỉ số (pha tham khảo) -> không vào điểm tổng."""
+        report = getattr(getattr(sp, "result", None), "score_report", None)
+        return bool(getattr(report, "is_partial", False))
+
     def _aggregate_overall(
         self, sub_phase_results: Dict[str, SubPhaseResult]
     ) -> float:
@@ -1082,6 +1089,8 @@ class Pipeline:
         weighted = []
         for phase, sp in sub_phase_results.items():
             if not sp.has_score():
+                continue
+            if self._is_partial(sp):
                 continue
             score = sp.result.score_report.overall_score
             if score != score:  # NaN check
@@ -1241,3 +1250,5 @@ class Pipeline:
             video_id=Path(video_path).stem,
             phases_path=phases_path,
         )
+
+

@@ -1,0 +1,24 @@
+﻿code,overall_score,vao_cho,static,sprint_start,error_tags,notes,is_synthetic
+C001,100,100,98,98,static.hip_above_shoulder_norm:low,[SYNTHETIC - du lieu gia lap],1
+C002,93,83,100,98,static.knee_front_angle:high;sprint_start.at_trunk_angle_vertical:high,[SYNTHETIC - du lieu gia lap],1
+C003,92,91,95,93,static.knee_front_angle:high,[SYNTHETIC - du lieu gia lap],1
+C004,90,88,94,89,static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C005,100,99,97,100,,[SYNTHETIC - du lieu gia lap],1
+C006,92,92,94,90,vao_cho.knee_front_angle:low,[SYNTHETIC - du lieu gia lap],1
+C007,85,86,81,88,vao_cho.trunk_thigh_angle:high;static.knee_back_angle:high;sprint_start.at_trunk_angle_vertical:high,[SYNTHETIC - du lieu gia lap],1
+C008,90,91,91,92,static.knee_front_angle:high;static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C009,98,94,100,100,vao_cho.wrist_width_ratio:low;vao_cho.head_trunk_alignment:off;sprint_start.leg_ground_angle:low,[SYNTHETIC - du lieu gia lap],1
+C010,91,84,84,85,sprint_start.at_trunk_angle_vertical:high,[SYNTHETIC - du lieu gia lap],1
+C011,87,90,88,91,vao_cho.knee_front_angle:high;static.hip_above_shoulder_norm:low,[SYNTHETIC - du lieu gia lap],1
+C012,100,100,100,100,,[SYNTHETIC - du lieu gia lap],1
+C013,95,94,98,90,vao_cho.knee_front_angle:high;vao_cho.wrist_width_ratio:low;sprint_start.leg_ground_angle:high,[SYNTHETIC - du lieu gia lap],1
+C014,94,92,95,100,static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C015,82,79,78,80,vao_cho.knee_back_angle:high;static.knee_front_angle:high;static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C016,100,100,99,100,,[SYNTHETIC - du lieu gia lap],1
+C017,100,93,100,100,static.knee_front_angle:low,[SYNTHETIC - du lieu gia lap],1
+C018,88,82,89,93,static.knee_back_angle:high,[SYNTHETIC - du lieu gia lap],1
+C019,96,96,100,100,static.hip_above_shoulder_norm:low;sprint_start.leg_ground_angle:low,[SYNTHETIC - du lieu gia lap],1
+C020,100,100,99,97,,[SYNTHETIC - du lieu gia lap],1
+C021,100,100,99,99,,[SYNTHETIC - du lieu gia lap],1
+C022,83,83,86,79,static.knee_front_angle:high,[SYNTHETIC - du lieu gia lap],1
+C023,93,87,83,98,sprint_start.at_trunk_angle_vertical:high,[SYNTHETIC - du lieu gia lap],1
