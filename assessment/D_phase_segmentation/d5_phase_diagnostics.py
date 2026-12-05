@@ -26,7 +26,7 @@ def run(argv=None) -> int:
     args = ap.parse_args(argv)
     out = env.out_dir(HERE, "d5_phase_diagnostics")
     p = args.oof or (oof.find_reports() or [None])[0]
-    if p is None:
+    if p is None or not Path(p).exists():
         return report.no_data("D5", out, "không có reports/oof_*.json.", "python tools/training/eval_oof.py --tag model")
     rep = oof.load(p)
     cm = np.array(rep["confusion"], dtype=float)

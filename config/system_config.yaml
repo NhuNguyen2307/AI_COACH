@@ -17,7 +17,7 @@ pose_backend: rtmpose
 # ONNX Runtime nhận crop của từng người và trả keypoint COCO17.
 pose_backend_kwargs:
   # --- Detector / tracker (YOLO + ByteTrack) ---
-  yolo_weights: "yolo11n.pt"    # hoặc yolov8n-pose.pt — chỉ dùng để detect bbox
+  yolo_weights: "weights/yolo11n.pt"    # hoặc yolov8n-pose.pt — chỉ dùng để detect bbox
   yolo_conf: 0.6
   yolo_imgsz: 640
   yolo_device: "cuda:0"              # "cpu" nếu không có GPU

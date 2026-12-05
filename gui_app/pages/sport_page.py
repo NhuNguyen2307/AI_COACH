@@ -1,4 +1,4 @@
-"""Trang 2: 4 tab, khóa/mở theo bước; giữ SessionContext; điều phối ScoreWorker."""
+"""Trang môn: hướng dẫn và các bước chấm, khóa/mở theo bước; giữ SessionContext; điều phối ScoreWorker."""
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtWidgets import QMessageBox, QTabWidget
 
@@ -6,6 +6,7 @@ from gui_app.session import SessionContext, Step
 from gui_app.tabs.phase_tab import PhaseTab
 from gui_app.tabs.report_tab import ReportTab
 from gui_app.tabs.result_tab import ResultTab
+from gui_app.tabs.running_guide import RunningGuide
 from gui_app.tabs.upload_tab import UploadTab
 from gui_app.workers.score_worker import ScoreWorker
 
@@ -27,13 +28,19 @@ class SportPage(QTabWidget):
         self.up, self.ph = UploadTab(self.app, self.ctx), PhaseTab(self.app, self.ctx)
         self.rs = ResultTab(self.app, self.ctx)
         self.rp = ReportTab(self.app, self.ctx, lambda: self.rs.renderer)
+        self.guide = RunningGuide() if self.ctx.sport == "sprint_start" else None
+        if self.guide is not None:
+            self.addTab(self.guide, "Hướng dẫn")
+            self.guide.proceed.connect(self._open_upload)
         for t, n in ((self.up, "① Video & Cấu hình"), (self.ph, "② Trích xuất pha"),
                      (self.rs, "③ Kết quả"), (self.rp, "④ Báo cáo & Lưu")):
             self.addTab(t, n)
-        self._lock_from(Step.PHASE)
+        self._lock_from(self.ph)
+        if self.guide is not None:
+            self.setTabEnabled(self.indexOf(self.up), False)
         self.up.proceed.connect(self._to_phase)
         self.up.video_changed.connect(self._video_changed)
-        self.ph.back.connect(lambda: self.setCurrentIndex(Step.UPLOAD))
+        self.ph.back.connect(lambda: self.setCurrentWidget(self.up))
         self.ph.approved.connect(self._score)
         self.rs.back.connect(self._back_to_phase)
         self.rs.next_report.connect(self._to_report)
@@ -45,11 +52,15 @@ class SportPage(QTabWidget):
     def start(self, sport: str):
         """Mỗi lần vào môn = phiên mới (tránh rò trạng thái giữa các môn/học viên)."""
         self.ctx = SessionContext(sport=sport)
-        self._build(); self.setCurrentIndex(Step.UPLOAD)
+        self._build(); self.setCurrentWidget(self.guide or self.up)
 
     # ---- khóa / bận ----
-    def _lock_from(self, step: int):
-        for i in range(int(step), 4):
+    def _open_upload(self):
+        self.setTabEnabled(self.indexOf(self.up), True)
+        self.setCurrentWidget(self.up)
+
+    def _lock_from(self, tab):
+        for i in range(self.indexOf(tab), self.count()):
             self.setTabEnabled(i, False)
 
     def _set_busy(self, b: bool):
@@ -59,11 +70,11 @@ class SportPage(QTabWidget):
         if self.ctx.phase_set is not None or self.ctx.frames:
             self.ctx.reset_from(Step.PHASE)
             self.ph.review = None
-        self._lock_from(Step.PHASE)
+        self._lock_from(self.ph)
 
     # ---- luồng ----
     def _to_phase(self):
-        self.setTabEnabled(Step.PHASE, True); self.setCurrentIndex(Step.PHASE); self.ph.load()
+        self.setTabEnabled(self.indexOf(self.ph), True); self.setCurrentWidget(self.ph); self.ph.load()
 
     def _score(self):
         self.ph.busy.show_busy("Đang chấm điểm…"); self._set_busy(True)
@@ -79,16 +90,18 @@ class SportPage(QTabWidget):
             QMessageBox.warning(self, "Không chấm được",
                                 "Tất cả pha bị bỏ qua (thiếu dữ liệu hoặc cần duyệt lại). Hãy kiểm tra lại các pha ở tab ②.")
             self.ctx.result = None; return
-        try:
-            self.ctx.db_session_id = self.app.db.save_session(self.ctx)
-        except Exception as e:                                                       # D20
-            box = QMessageBox(self); box.setIcon(QMessageBox.Warning); box.setText(f"Lỗi ghi CSDL: {e}")
-            retry = box.addButton("Thử lại", QMessageBox.AcceptRole); box.addButton("Tiếp tục không lưu", QMessageBox.RejectRole)
-            box.exec_()
-            if box.clickedButton() is retry:
-                try: self.ctx.db_session_id = self.app.db.save_session(self.ctx)
-                except Exception: pass
-        self.setTabEnabled(Step.RESULT, True); self.rs.show_result(); self.setCurrentIndex(Step.RESULT)
+        while True:
+            try:
+                self.ctx.db_session_id = self.app.db.save_session(self.ctx)
+                break
+            except Exception as e:
+                box = QMessageBox(self); box.setIcon(QMessageBox.Warning); box.setText(f"Lỗi ghi CSDL: {e}")
+                retry = box.addButton("Thử lại", QMessageBox.AcceptRole)
+                box.addButton("Tiếp tục không lưu", QMessageBox.RejectRole)
+                box.exec_()
+                if box.clickedButton() is not retry:
+                    break
+        self.setTabEnabled(self.indexOf(self.rs), True); self.rs.show_result(); self.setCurrentWidget(self.rs)
 
     def _score_failed(self, msg, tb):                                                # D12 + D21
         self.ph.busy.done(); self._set_busy(False)
@@ -101,16 +114,16 @@ class SportPage(QTabWidget):
     def _back_to_phase(self):
         if QMessageBox.question(self, "Sửa pha", "Thay đổi sẽ xóa kết quả chấm hiện tại. Tiếp tục?") == QMessageBox.Yes:
             self.rs.player.release()
-            self.ctx.reset_from(Step.RESULT); self._lock_from(Step.RESULT); self.setCurrentIndex(Step.PHASE)
+            self.ctx.reset_from(Step.RESULT); self._lock_from(self.rs); self.setCurrentWidget(self.ph)
 
     def _to_report(self):
-        self.setTabEnabled(Step.REPORT, True); self.rp.refresh(); self.setCurrentIndex(Step.REPORT)
+        self.setTabEnabled(self.indexOf(self.rp), True); self.rp.refresh(); self.setCurrentWidget(self.rp)
 
     def _again(self, same_student: bool):
         keep = (self.ctx.student_code, self.ctx.student_name) if same_student else ("", "")
         self.rs.player.release(); self.ph.player.release(); self.up.player.release()
         self.ctx = SessionContext(sport=self.ctx.sport); self._build()
-        self.up.code.setText(keep[0]); self.up.name.setText(keep[1]); self.setCurrentIndex(Step.UPLOAD)
+        self.up.code.setText(keep[0]); self.up.name.setText(keep[1]); self.setCurrentWidget(self.guide or self.up)
 
     def _go_home(self):
         for t in (self.up, self.ph, self.rs): t.player.release()

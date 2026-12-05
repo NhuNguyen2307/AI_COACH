@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from typing import List, Tuple
+from math import isfinite
 
 from gui_app import constants as C
 from gui_app.session import PauseEvent
@@ -37,7 +38,7 @@ def _phase_window(sp, windows) -> Tuple[int, int] | None:
 
 
 def build_events(result, windows: dict, include_warn: bool = False,
-                 reference: set | None = None) -> Tuple[List[PauseEvent], List[str]]:
+                 reference: set | None = None, *, for_review=False) -> Tuple[List[PauseEvent], List[str]]:
     """reference: tập pha chỉ tham khảo (trọng số 0). None -> mặc định (drive_phase). Lỗi của pha này VẪN được
     tạo sự kiện để hiển thị, chỉ gắn cờ reference_only (không ảnh hưởng điểm tổng)."""
     reference = set(C.REFERENCE_PHASES_DEFAULT) if reference is None else set(reference)
@@ -48,19 +49,25 @@ def build_events(result, windows: dict, include_warn: bool = False,
         if sp is None or not sp.has_score():
             continue
         items = []
-        for it in sp.result.feedback.items:
+        for row_index, it in enumerate(sp.result.feedback.items):
             sym = it.status_symbol
             if sym == "✓" or it.level == "INFO":
                 continue
-            if _etype(it) != TECH:
+            kind = _etype(it)
+            if kind in ("measurement_error", "insufficient_data"):
                 tag = " (tham khảo)" if phase in reference else ""
                 quality.append(f"[{C.PHASE_VI.get(phase, phase)}{tag}] {it.display_name}: {it.message}")
+            if kind != TECH and not for_review:
                 continue
-            if sym == "⚠" and not include_warn:
+            if sym == "⚠" and not (include_warn or for_review):
                 continue
-            items.append(dict(name=it.display_name, severity="error" if sym == "✗" else "warn",
-                              message_error=f"{it.display_name}: {it.student_value:.1f}{it.unit} "
-                                            f"(chuẩn {it.reference_center:.1f}{it.unit})",
+            measurement = it.display_name
+            if isfinite(it.student_value) and isfinite(it.reference_center):
+                measurement += (f": {it.student_value:.1f}{it.unit} "
+                                f"(mốc tham chiếu {it.reference_center:.1f}{it.unit})")
+            items.append(dict(name=it.display_name, row_index=row_index, kind=kind,
+                              severity="error" if sym == "✗" else "warn",
+                              message_error=measurement,
                               message_correct=it.message))
         if not items:
             continue

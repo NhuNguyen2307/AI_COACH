@@ -33,6 +33,19 @@ GROUPS = {
 STATUS = {0: "OK", 1: "KHÔNG ĐẠT", 2: "LỖI", 3: "THIẾU DỮ LIỆU"}
 
 
+def run_versions():
+    out = {}
+    for folder, _, _ in GROUPS.values():
+        for rj in (HERE / folder / "output").glob("*/run_info.json"):
+            try:
+                d = json.loads(rj.read_text(encoding="utf-8"))
+                out[f"{folder}/{rj.parent.name}"] = ((d.get("yaml_sport_md5") or "")[:8], (d.get("git") or {}).get("commit"),
+                                                     (d.get("started_at") or "")[:16])
+            except Exception:  # noqa: BLE001
+                pass
+    return out
+
+
 def collect() -> str:
     rows = []
     for g, (folder, _, _) in GROUPS.items():
@@ -46,8 +59,16 @@ def collect() -> str:
                 rows.append((g, sj.parent.name, c["name"], c["value"], f"{c['op']} {c['threshold']}", c["status"]))
         for nd in sorted((HERE / folder / "output").glob("*/NO_DATA.md")):
             rows.append((g, nd.parent.name, "THIẾU DỮ LIỆU — xem NO_DATA.md", None, "", "NO_DATA"))
+    ver = run_versions()
+    md5s = sorted({v[0] for v in ver.values()})
+    cur = (env.md5_of(env.SPORT_YAML) or "")[:8]
+    warn = ""
+    if len(md5s) > 1 or (md5s and md5s[0] != cur):
+        warn = ("**⚠ CẢNH BÁO PHIÊN BẢN:** các mục được chạy với YAML md5 " + ", ".join(md5s) + f" nhưng YAML hiện tại là `{cur}`. "
+                "Hãy chạy lại các mục cũ (xoá thư mục output tương ứng) trước khi báo cáo.\n\n" +
+                "\n".join(f"- `{k}`: YAML `{v[0]}`, commit `{v[1]}`, lúc {v[2]}" for k, v in sorted(ver.items())))
     lines = [f"# Tổng hợp đánh giá — {datetime.now():%Y-%m-%d %H:%M}", "",
-             f"YAML: `{env.SPORT_YAML.name}` md5 `{(env.md5_of(env.SPORT_YAML) or '')[:8]}` | git: {env.git_info()}", "",
+             f"YAML hiện tại: `{env.SPORT_YAML.name}` md5 `{cur}` | git hiện tại: {env.git_info()}", "", warn, "",
              "| Nhóm | Mục | Tiêu chí | Giá trị | Ngưỡng | Kết quả |", "|---|---|---|---|---|---|"]
     for g, item, name, v, thr, st in rows:
         vs = "—" if v is None else f"{v:.3f}"
@@ -87,4 +108,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if len(sys.argv) == 1 or sys.argv[1] == "--core":
+        from evaluate_core import main as evaluate
+        if sys.argv[1:2] == ["--core"]:
+            del sys.argv[1]
+        evaluate()
+    else:
+        sys.exit(main())
+

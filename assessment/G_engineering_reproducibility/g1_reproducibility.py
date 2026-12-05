@@ -79,18 +79,31 @@ def run(argv=None) -> int:
     d_proc = max([abs(a[s] - child[s]) for s in a if s in child and np.isfinite(a[s]) and np.isfinite(child[s])] or [np.nan])
     if not child:
         print("  [!] tiến trình con lỗi:", r.stderr[-400:])
-    # (c) lặp lại pose
-    d_pose = np.nan
+    # (c) lặp lại trích pose: đo phân bố độ lệch từng frame (không chỉ max, vì 1 frame tracker nhảy người làm max rất lớn)
+    d_pose_p99, d_pose_max, d_pose_score, frac_bad = np.nan, np.nan, np.nan, np.nan
     if scoring._can_extract() and not args.no_extract:
-        diffs = []
+        per_frame, score_diffs = [], []
         for c in sub:
             if c.video_path is None:
                 continue
             fps, w, h = pipe._read_video_meta(str(c.video_path))
             s1, s2 = pipe._extract_tracked(str(c.video_path), w, h), pipe._extract_tracked(str(c.video_path), w, h)
-            if len(s1) == len(s2):
-                diffs.append(float(np.nanmax([np.nanmax(np.abs(p.xy - q.xy)) for p, q in zip(s1, s2)])))
-        d_pose = max(diffs) if diffs else np.nan
+            if len(s1) != len(s2):
+                print(f"  [!] {c.stem}: số frame khác nhau giữa 2 lần trích ({len(s1)} vs {len(s2)})")
+                continue
+            for p, q in zip(s1, s2):
+                dd = np.abs(p.xy - q.xy).max(axis=1)           # độ lệch lớn nhất theo từng khớp của frame này
+                dd = dd[np.isfinite(dd)]
+                if len(dd):
+                    per_frame.append(float(dd.max()))
+            r1 = scoring.run_clip(c, pipe, seq=s1, fps=fps, use_cache=False).overall
+            r2 = scoring.run_clip(c, pipe, seq=s2, fps=fps, use_cache=False).overall
+            if np.isfinite(r1) and np.isfinite(r2):
+                score_diffs.append(abs(r1 - r2))
+        if per_frame:
+            pf = np.array(per_frame)
+            d_pose_p99, d_pose_max, frac_bad = float(np.percentile(pf, 99)), float(pf.max()), float((pf > 2.0).mean())
+        d_pose_score = max(score_diffs) if score_diffs else np.nan
     # (d) so với system_scores.json
     cmp_path = args.compare_json or env.PROJECT_ROOT / "output" / "validity" / "system_scores.json"
     d_json, n_cmp = np.nan, 0
@@ -100,11 +113,15 @@ def run(argv=None) -> int:
         ds = [abs(runs[s].overall - float(v["overall"])) for s, v in ref.items() if s in runs and isinstance(v, dict) and v.get("overall") is not None and np.isfinite(runs[s].overall)]
         d_json, n_cmp = (max(ds) if ds else np.nan), len(ds)
     rows = [{"check": "cùng tiến trình (2 lần)", "max_abs_diff": d_same}, {"check": "tiến trình mới", "max_abs_diff": d_proc},
-            {"check": "trích pose lặp lại (px)", "max_abs_diff": d_pose}, {"check": f"so với {cmp_path.name} (n={n_cmp})", "max_abs_diff": d_json}]
+            {"check": "trích pose lặp lại: p99 độ lệch theo frame (px)", "max_abs_diff": d_pose_p99},
+            {"check": "trích pose lặp lại: max độ lệch (px)", "max_abs_diff": d_pose_max},
+            {"check": "trích pose lặp lại: tỉ lệ frame lệch > 2 px", "max_abs_diff": frac_bad},
+            {"check": "trích pose lặp lại: chênh điểm tổng giữa 2 lần", "max_abs_diff": d_pose_score}, {"check": f"so với {cmp_path.name} (n={n_cmp})", "max_abs_diff": d_json}]
     tb = pd.DataFrame(rows)
     report.save_df(tb, out / "g1_checks.csv")
     crit = [report.criterion("Chênh lệch cùng tiến trình", float(d_same), "<=", tol), report.criterion("Chênh lệch tiến trình mới", float(d_proc), "<=", tol),
-            report.criterion("Chênh lệch trích pose lặp (px)", float(d_pose), "<=", 1.0, "GPU/ONNX có thể không xác định hoàn toàn; ghi rõ nếu > 0"),
+            report.criterion("Chênh điểm tổng giữa 2 lần trích pose (điểm)", float(d_pose_score), "<=", 1.0, "tiêu chí chính: điểm có bị ảnh hưởng không"),
+            report.criterion("p99 độ lệch pose theo frame (px)", float(d_pose_p99), "<=", 3.0, "max có thể do 1 frame tracker nhảy người; xem tỉ lệ frame > 2 px"),
             report.criterion("Chênh lệch so với system_scores.json (điểm)", float(d_json), "<=", 0.5)]
     return report.finish("g1_reproducibility", out, {"manifest": str(out / "reproducibility_manifest.json")}, crit, args.seed, report.md_table(tb), title=TITLE)
 

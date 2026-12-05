@@ -262,7 +262,7 @@ class FeedbackReport:
                 secondary_fail.append(item)
 
         if primary_fail:
-            lines.append("── PRIMARY (ưu tiên sửa) ──")
+            lines.append("── PRIMARY (ưu tiên xem lại) ──")
             for item in primary_fail:
                 prefix = ""
                 if item.error_type:
@@ -565,13 +565,30 @@ class FeedbackGenerator:
 
         for fs in ordered:
             display_name = _display_name(fs.feature_key)
-            message = _build_message_with_overrides(
-                fs, display_name, None, self.advice_overrides
-            )
             symbol = _status_symbol_with_thresholds(
                 fs.score_0_100, self.good_threshold, self.warn_threshold
             )
             error_type, err_conf = _classify_error(fs, quality_flags)
+            if error_type == ErrorType.MEASUREMENT_ERROR:
+                if fs.scoring_type == "slope":
+                    check = "Kiểm tra tốc độ khung hình và số bước quan sát được trong pha."
+                elif "knee" in fs.feature_key:
+                    check = "Kiểm tra vị trí hông, gối, cổ chân trên video và bên chân đã xác nhận."
+                else:
+                    check = "Kiểm tra khung xương và mốc pha trên video."
+                message = (
+                    f"Ước lượng {fs.student_value:.1f}{fs.unit} "
+                    f"(mốc tham chiếu {fs.reference_center:.1f}{fs.unit}). {check}"
+                )
+                if not fs.is_in_range and np.isfinite(fs.student_value) and np.isfinite(fs.reference_center):
+                    direction = "low" if fs.student_value < fs.reference_center else "high"
+                    cue = self.advice_overrides.get((fs.feature_key, direction))
+                    if cue:
+                        message += f" Khi HLV xác nhận độ lệch trên hình: {cue}"
+            elif error_type == ErrorType.INSUFFICIENT_DATA:
+                message = "Chưa đủ dữ liệu để chấm chỉ số này. Kiểm tra độ dài đoạn pha và các khớp nhìn thấy trong khung."
+            else:
+                message = _build_message_with_overrides(fs, display_name, None, self.advice_overrides)
             if error_type is not None:
                 error_summary[error_type.value] += 1
 

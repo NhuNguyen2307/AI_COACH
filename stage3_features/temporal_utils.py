@@ -424,33 +424,21 @@ def compute_contact_positions(
     steps: Sequence[StepEvent],
     body_x_series: np.ndarray,
     shoulder_width_px: float,
+    ankle_x_left=None,
+    ankle_x_right=None,
 ) -> List[float]:
-    """
-    Tính độ lệch ngang của vị trí tiếp đất so với body center, normalized.
-
-    lateral_offset_norm[i] = |x_contact[i] - body_center_x[i]| / shoulder_width
-
-    Contact position lấy x-coord của ankle tại contact_frame (chưa có trong
-    StepEvent -> cần caller truyền thêm ankle_x_series).
-
-    NOTE: hiện hàm chỉ trả về offset so với body center. Muốn dùng chính xác
-    cần thêm ankle_x_series. Tạm dùng body_x làm proxy nếu caller chưa có.
-    """
-    if not steps or shoulder_width_px < 1e-6:
+    """Absolute horizontal ankle-to-body offset in shoulder widths, one value per step."""
+    if not np.isfinite(shoulder_width_px) or shoulder_width_px < 1e-6:
         return []
-
-    body_x = np.asarray(body_x_series, dtype=np.float64)
-    offsets: List[float] = []
-
-    for s in steps:
-        f = s.contact_frame
-        if f < 0 or f >= len(body_x):
-            continue
-        # Tạm dùng body_x làm proxy. Caller có thể override bằng cách
-        # truyền ankle_x riêng (mở rộng signature sau nếu cần).
-        offset = abs(body_x[f] - s.body_x_at_contact) if not np.isnan(s.body_x_at_contact) else 0.0
-        offsets.append(float(offset) / shoulder_width_px)
-
+    ankles = {"left": ankle_x_left, "right": ankle_x_right}
+    offsets = []
+    for step in steps:
+        ankle = ankles.get(step.contact_side)
+        frame = step.contact_frame
+        if ankle is None or not 0 <= frame < min(len(ankle), len(body_x_series)):
+            offsets.append(float("nan"))
+        else:
+            offsets.append(float(abs(ankle[frame] - body_x_series[frame]) / shoulder_width_px))
     return offsets
 
 
@@ -481,6 +469,7 @@ def compute_drive_phase_trends(
     shoulder_width_px: float,
     fps: float,
     max_steps: int = 8,
+    *, ankle_x_left=None, ankle_x_right=None,
 ) -> DrivePhaseTrendResult:
     """
     Tính tất cả trend features cho drive_phase.
@@ -548,9 +537,9 @@ def compute_drive_phase_trends(
 
     # --- B6: contact position convergence ---
     contact_offsets = compute_contact_positions(
-        steps_for_trend, body_x_smooth, shoulder_width_px
+        steps_for_trend, body_x_series, shoulder_width_px, ankle_x_left, ankle_x_right
     )
-    if len(contact_offsets) >= 2:
+    if len(contact_offsets) >= 3 and np.all(np.isfinite(contact_offsets)):
         slope_result = compute_slope(np.array(contact_offsets), noise_factor=0.5)
         result.contact_convergence = slope_result.slope
         result.contact_significant = slope_result.significant

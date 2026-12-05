@@ -20,6 +20,8 @@ from PyQt5.QtWidgets import (QAbstractButton, QAbstractSpinBox, QApplication, QC
                              QLabel, QLineEdit, QPlainTextEdit, QTabWidget, QTableWidget, QTextEdit, QTreeWidget,
                              QWidget)
 
+from gui_app.resources.running_guide import SECTIONS as GUIDE_SECTIONS
+
 _STATE = {"lang": "vi", "theme": "dark"}
 _LISTENERS: List[Callable[[str], None]] = []
 
@@ -183,6 +185,30 @@ _EN = {
     "Cảnh báo đo lường (không phải lỗi của học viên)": "Measurement warnings (not the trainee's fault)",
     "Cảnh báo chất lượng dữ liệu:": "Data quality warnings:", "Bỏ qua —": "Skipped —", "chuẩn": "standard",
 }
+
+_EN.update(pair for section in GUIDE_SECTIONS for pair in section)
+_EN.update({
+    "Pha cần xem tiếp ▶": "Next phase to review ▶",
+    "Số đo cần kiểm tra": "Measurement to verify",
+    "mốc tham chiếu": "reference value",
+    "Hướng dẫn:": "Guidance:",
+    "⚠ Cảnh báo kỹ thuật": "⚠ Technique warning",
+    "Kiểm tra khung xương và bên chân. Nếu HLV xác nhận số đo phù hợp với động tác, tham khảo nhận xét:":
+        "Check the pose and leg assignment. If the coach confirms the measurement, consider this feedback:",
+    "Kiểm tra mốc pha và xem khớp có bị che hoặc ra ngoài khung hình. Quay lại nếu cần.":
+        "Check the phase boundaries and look for hidden or out-of-frame joints. Record again if needed.",
+    "Không có chỉ số cần xem lại trong các pha đã chấm.": "No metrics need review in the scored phases.",
+    "Chọn một chỉ số trong bảng để xem lại tại pha tương ứng.": "Select a finding in the table to review its phase.",
+    "Hướng dẫn": "Guide", "Hướng dẫn xuất phát thấp": "Crouch start guide",
+    "▶  Xem video mẫu HLV02": "▶  Watch coach HLV02",
+    "Video mẫu HLV02": "Coach HLV02 sample",
+    "Cuộn đến cuối hướng dẫn để mở ô xác nhận.": "Scroll to the end to enable confirmation.",
+    "Tôi đã đọc hết hướng dẫn và đồng ý với điều khoản sử dụng.": "I have read the guide and agree to the terms of use.",
+    "Tiếp tục đến ① Video && Cấu hình": "Continue to ① Video && Settings",
+    "Hãy xác nhận bên dưới để chuyển sang bước chọn video.": "Confirm below to continue to video selection.",
+    "Bạn đã xác nhận hướng dẫn cho lượt chấm này.": "You have confirmed the guide for this scoring session.",
+    "Không mở được video mẫu. Hãy kiểm tra tệp coach_HLV02_running_v001.mp4.": "Cannot play the sample. Check the file coach_HLV02_running_v001.mp4.",
+})
 
 _VI_FIX = {"OK – Chạy chấm điểm": "Xác nhận – Chạy chấm điểm"}   # bỏ chữ Anh lẫn trong giao diện Việt
 

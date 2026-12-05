@@ -63,9 +63,10 @@ def test_language_toggle(win):
     assert win.crumb.text() == "Home"
     win._open_sport("sprint_start"); pump()
     assert win.crumb.text() == "Home › Running"
-    assert win.sport.tabText(0).replace("&&", "&") == "① Video & Settings"
+    assert win.sport.tabText(0) == "Guide"
+    assert win.sport.tabText(1).replace("&&", "&") == "① Video & Settings"
     win.b_vi.click(); pump()
-    assert win.b_home.text() == "Trang chủ" and win.sport.tabText(0).replace("&&", "&") == "① Video & Cấu hình"
+    assert win.b_home.text() == "Trang chủ" and win.sport.tabText(1).replace("&&", "&") == "① Video & Cấu hình"
     assert win.crumb.text() == "Trang chủ › Chạy bộ"
 
 

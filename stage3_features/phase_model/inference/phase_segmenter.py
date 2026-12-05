@@ -196,7 +196,7 @@ class PhaseSegmenter:
     def propose(self, poses: np.ndarray, fps: float, is_coach: bool = False,
                 front_side_hint: Optional[str] = None, video_id: str = "") -> PhaseProposal:
         X, names = build_feature_matrix(poses, fps, front_side_hint, is_coach=is_coach,
-                                        cfg=self.feature_cfg)
+                                        cfg=self.feature_cfg, video_id=video_id)
         if names != self.feature_names:
             raise ValueError("Bộ đặc trưng khác lúc huấn luyện - cần huấn luyện lại mô hình")
         post = self.classifier.predict_proba(X)

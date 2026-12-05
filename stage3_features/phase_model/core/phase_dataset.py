@@ -89,6 +89,9 @@ class ClipData:
     phaseset: PhaseSet
     group: str
     person: str
+    # Nhãn CHÂN TRƯỚC ('left'|'right') gán tay trong phases.json (front_leg_override). KHÔNG đưa vào build_feature_matrix.
+    front_leg_override: Optional[str] = None
+    # Góc quay camera ('front'|'side'|None) — đây mới là thứ build_feature_matrix(front_side_hint=...) cần.
     front_side_override: Optional[str] = None
     _labels: Optional[np.ndarray] = field(default=None, repr=False)
 
@@ -139,6 +142,14 @@ def list_clips(phases_dir: str | Path, pose_cache_dir: str | Path
     return ok, sorted(with_phases - with_cache), sorted(with_cache - with_phases)
 
 
+def _camera_view(ps) -> Optional[str]:
+    """Góc quay camera từ phases.json (extra['camera_view'] = 'front'|'side'); None = coi như quay ngang (side).
+    TRƯỚC ĐÂY nhãn chân trước ('left'/'right') bị truyền nhầm vào tham số này làm eval_oof/train dừng với
+    ValueError: front_side_hint phải là 'front', 'side' hoặc None."""
+    v = ps.extra.get("camera_view")
+    return v if v in ("front", "side") else None
+
+
 def load_clip(stem: str, phases_dir: str | Path, pose_cache_dir: str | Path,
               groups_map: Optional[Dict[str, str]] = None) -> ClipData:
     ps = load_phases(Path(phases_dir) / f"{stem}.phases.json")
@@ -149,7 +160,8 @@ def load_clip(stem: str, phases_dir: str | Path, pose_cache_dir: str | Path,
     return ClipData(
         stem=stem, poses=poses, fps=float(fps), phaseset=ps, group=group_of(stem),
         person=person_of(stem, groups_map),
-        front_side_override=override if override in ("left", "right") else None,
+        front_leg_override=override if override in ("left", "right") else None,
+        front_side_override=_camera_view(ps),
     )
 
 

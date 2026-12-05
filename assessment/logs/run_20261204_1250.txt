@@ -1,0 +1,135 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261204130505
+Username: BLUETOOTH\FPTSHOP
+RunAs User: BLUETOOTH\FPTSHOP
+Configuration Name: 
+Machine: BLUETOOTH (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 2380
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH\assessment\logs\run_20261204_1250.txt
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\G_engineering_reproducibility\run_engineering_reproducibility.py --item g3 --docx DOCUMENT\MAINDOCUMENT_TONG_HOP_AI_COACH.docx
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> Import-Csv assessment\G_engineering_reproducibility\output\g3_consistency_audit\g3_findings.csv -Encoding UTF8 | Format-Table -AutoSize -Wrap
+
+severity area            finding
+-------- ----            -------
+TT       nhóm hiệu chuẩn assessment_config.calibration.pool_hlv_ids = ['HLV01', 'HLV02', 'HLV03', 'HLV04', 'HLV05',
+                         'HLV07', 'HLV08', 'HLV023'] (8 HLV). Khớp với bản YAML bạn báo cáo?
+TT       dữ liệu         30 clip: coach/1080p=13, coach/360p=6, coach/480p=2, coach/720p=2, trainee/360p=7 | FPS:
+                         coach/25=1, coach/30=16, coach/60=6, trainee/29=1, trainee/30=4, trainee/60=2
+TT       tài liệu        Đã trích 19457 ký tự từ MAINDOCUMENT_TONG_HOP_AI_COACH.docx; kiểm tra thủ công các bảng B (so
+                         sánh model) và C (cách tính điểm) còn trống.
+
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\G_engineering_reproducibility\run_engineering_reproducibility.py --item g1 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\G_engineering_reproducibility\run_engineering_reproducibility.py --item g2
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\A_score_validity\run_score_validity.py --item a4 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\A_score_validity\run_score_validity.py --item a5 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\A_score_validity\run_score_validity.py --item a2 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\A_score_validity\run_score_validity.py --item a1 --annotators HLV_A HLV_B --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\A_score_validity\run_score_validity.py --item a3 --annotators HLV_A HLV_B
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> Get-Content diemchamtayHV\GUI_HLV\HLV_A.csv -TotalCount 5
+code,overall_score,vao_cho,static,sprint_start,error_tags,notes
+V001,,,,,,
+V002,,,,,,
+V003,,,,,,
+V004,,,,,,
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> Get-Content diemchamtayHV\GUI_HLV\HLV_B.csv -TotalCount 5
+code,overall_score,vao_cho,static,sprint_start,error_tags,notes
+V001,,,,,,
+V002,,,,,,
+V003,,,,,,
+V004,,,,,,
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> Get-Content diemchamtayHV\NOI_BO_KHONG_GUI\PRIVATE_MAPPING.csv -TotalCount 3
+code,source_filename,source_stem,reviewed_phase_file,fps_from_phase_file,package_filename
+V001,TRAINE011.MOV,TRAINE011,TRAINE011.phases.json,59.885496,V001.MOV
+V002,TRAINE02.MOV,TRAINE02,TRAINE02.phases.json,59.840000,V002.MOV
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python tools\report\labels_tool.py --help
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\B_anti_circularity\run_anti_circularity.py --item b1 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\B_anti_circularity\run_anti_circularity.py --item b2 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\B_anti_circularity\run_anti_circularity.py --item b3 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\B_anti_circularity\run_anti_circularity.py --item b4 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\B_anti_circularity\run_anti_circularity.py --item b5 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\B_anti_circularity\run_anti_circularity.py --item b6 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> function D($v){[double]::Parse($v,[cultureinfo]::InvariantCulture)}
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> Import-Csv assessment\B_anti_circularity\output\b4_sensitivity\b4_by_family.csv | Format-Table -AutoSize
+
+family                min_spearman       max_grade_change     max_mean_abs_delta
+------                ------------       ----------------     ------------------
+body_scale_assumption 0.8982213438735178 0.13043478260869565  2.55812894544842
+percentile            0.9335310391243343 0.17391304347826086  4.766038256644525
+range_width           0.9901185770750988 0.043478260869565216 1.703475226206927
+tolerance             0.9901185770750988 0.08695652173913043  2.9275789107439683
+tolerance_per_feature 0.9812252964426879 0.043478260869565216 0.6658536404878482
+weights               0.7473684210526316 0.42105263157894735  7.068456693877102
+
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> Import-Csv assessment\B_anti_circularity\output\b6_static_weighting\b6_pooled_vs_equal.csv | Format-Table -AutoSize
+
+phase   feature                 n_clips n_frames_pooled pooled_p10           pooled_p90          equal_p10
+-----   -------                 ------- --------------- ----------           ----------          ---------
+vao_cho elbow_left              21      1019            160.50667156131524   178.30456117013978  161.11684746604735
+vao_cho elbow_right             17      790             163.83679261494436   178.1573856471274   163.85338841304957
+vao_cho head_trunk_alignment    23      1088            113.27530255628973   158.44205265478652  114.6562221460706
+vao_cho knee_back_angle         23      1040            31.779256194339535   60.05959513707371   32.5089295923986
+vao_cho knee_front_angle        21      969             29.268920711422695   61.31249214952193   34.97135398040017
+vao_cho wrist_width_ratio       23      1118            0.5933589269538093   1.009495407104832   0.6228119953543338
+static  elbow_left              21      1949            160.99254111440428   178.46282518004568  160.57383171321763
+static  elbow_right             19      2219            157.44280811452174   177.57771072316703  161.89803045960045
+static  hip_above_shoulder_norm 23      2579            -0.49773929119110105 0.43654086589813235 -0.006182303103721795
+static  knee_back_angle         23      2574            58.221205021078354   143.12134737624635  93.2644000157355
+static  knee_front_angle        23      2455            62.26841234961448    145.68955786129766  94.23503402420714
+
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\C_pose_and_features\run_pose_and_features.py --item c4
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\C_pose_and_features\run_pose_and_features.py --item c5
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\C_pose_and_features\run_pose_and_features.py --item c6
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python tools\training\eval_oof.py --tag model --group coach
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\D_phase_segmentation\run_phase_segmentation.py --item d1 --oof reports\oof_model.json
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\D_phase_segmentation\run_phase_segmentation.py --item d5 --oof reports\oof_model.json
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\D_phase_segmentation\run_phase_segmentation.py --item d4 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\E_robustness\run_robustness.py --item e2
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\E_robustness\run_robustness.py --item e3
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\E_robustness\run_robustness.py --item e4 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\E_robustness\run_robustness.py --item e5 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\F_feedback\run_feedback.py --item f1 --seed 42
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\run_all.py --collect-only
+
+PS C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH> python assessment\tools\rejudge.py
+

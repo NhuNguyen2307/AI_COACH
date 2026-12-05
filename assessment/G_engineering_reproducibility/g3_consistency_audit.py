@@ -48,8 +48,12 @@ def run(argv=None) -> int:
     def add(sev, area, msg):
         findings.append({"severity": sev, "area": area, "finding": msg})
 
-    y = yaml.safe_load(open(env.SPORT_YAML, encoding="utf-8"))
-    sysc = yaml.safe_load(open(env.SYSTEM_YAML, encoding="utf-8"))
+    try:
+        y = yaml.safe_load(open(env.SPORT_YAML, encoding="utf-8"))
+        sysc = yaml.safe_load(open(env.SYSTEM_YAML, encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        print(f"[G3] YAML không đọc được ({exc}). Thử: python assessment\\tools\\repair_yaml_encoding.py config\\system_config.yaml")
+        return 2
     # 1) phiên bản
     cdir = env.PROJECT_ROOT / "config" / "sport_configs"
     ver_rows = []

@@ -221,7 +221,8 @@ class Pipeline:
 
         if sport_plugin.sport_name == "sprint_start":
             self.extractor = FeatureExtractor(
-                anomaly_thresholds=sprint_start_thresholds()
+                anomaly_thresholds=sprint_start_thresholds(),
+                min_temporal_fps=sport_plugin.quality_gates().get("min_fps_for_temporal", 60.0),
             )
         else:
             self.extractor = FeatureExtractor()
@@ -414,6 +415,55 @@ class Pipeline:
         except Exception as exc:
             logger.warning("[pipeline] Lỗi đọc file phases %s: %s", path, exc)
             return None
+
+    @staticmethod
+    def _read_front_leg_override(path: Optional[Path]) -> Optional[str]:
+        """Read the athlete's anatomical leading leg from a phase sidecar.
+
+        This accepts left/right and is distinct from the camera-view hint
+        (front/side) used by the phase-segmentation model.
+        """
+        if path is None or not path.is_file():
+            return None
+        try:
+            with path.open("r", encoding="utf-8") as f:
+                data = json.load(f)
+            raw = data.get("front_leg_override")
+            if raw is None and isinstance(data.get("extra"), dict):
+                raw = data["extra"].get("front_leg_override")
+            hint = str(raw).strip().lower() if raw is not None else ""
+            if hint in {"left", "right"}:
+                return hint
+            if hint:
+                logger.warning(
+                    "[pipeline] Bỏ qua front_leg_override không hợp lệ trong %s: %r (chỉ nhận left/right).",
+                    path.name, raw,
+                )
+        except (OSError, json.JSONDecodeError, AttributeError) as exc:
+            logger.warning("[pipeline] Không đọc được front_leg_override từ %s: %s", path, exc)
+        return None
+
+    def _front_leg_hint_for_video(
+        self,
+        video_id: Optional[str],
+        phases_path: Optional[str],
+        phase_source: str,
+    ) -> Optional[str]:
+        """Resolve the per-video left/right hint without confusing camera view."""
+        path: Optional[Path] = Path(phases_path) if phases_path else None
+        if path is None and phase_source.startswith("manual-fuzzy:"):
+            path = Path(phase_source[len("manual-fuzzy:"):])
+        elif path is None and phase_source.startswith("manual:"):
+            path = Path(phase_source[len("manual:"):])
+        elif path is None and video_id:
+            phases_dir = Path(self.config.get("phases_dir", "data/phases"))
+            stem = self._normalize_video_id(video_id)
+            if stem:
+                path = self._find_phases_file_for_video(phases_dir, stem)
+        hint = self._read_front_leg_override(path)
+        if hint:
+            logger.info("[pipeline] Dùng front_leg_override=%s từ %s", hint, path.name)
+        return hint
 
     def _validate_windows_in_range(
         self,
@@ -724,6 +774,13 @@ class Pipeline:
         manual_phases, manual_source = self._try_load_manual_phases(
             smoothed, video_id=video_id, phases_path=phases_path
         )
+        # This left/right annotation identifies the leading leg; it is
+        # independent from camera-view hints used during phase segmentation.
+        front_leg_hint = self._front_leg_hint_for_video(
+            video_id=video_id,
+            phases_path=phases_path,
+            phase_source=manual_source,
+        )
         from core.phase_resolver import resolve_phases
 
         def _legacy_heuristic(poses, actual_fps):
@@ -780,7 +837,7 @@ class Pipeline:
                 needs_review=True,
             )
         bundle = self.extractor.extract_sprint_start_from_windows(
-            smoothed, fps=fps, windows=windows
+            smoothed, fps=fps, windows=windows, front_leg_hint=front_leg_hint
         )
         if bundle is None:
             order = [PHASE_INTO_POSITION, PHASE_STATIC, PHASE_SPRINT_START, PHASE_DRIVE]

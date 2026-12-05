@@ -1,0 +1,13 @@
+from pathlib import Path
+p=Path('.artifact_work/create_report.py'); s=p.read_text(encoding='utf-8')
+s=s.replace('from docx.enum.text import WD_ALIGN_PARAGRAPH','from docx.enum.text import WD_ALIGN_PARAGRAPH\nfrom docx.enum.section import WD_ORIENT, WD_SECTION')
+needle="p('Không thể xếp hạng các phiên bản chỉ theo phần trăm trung bình: v2 dùng dung sai rộng gấp đôi (±6 frame), v3 có 30 clip/người khác tập 23 clip ở các phiên bản còn lại, và bộ đặc trưng/cấu hình thay đổi giữa các lần huấn luyện. Vì vậy bảng này mô tả lịch sử metadata, không phải phép so sánh A/B được kiểm soát. Đánh giá hiện tại cần trình bày rõ v5 theo tiêu chí ±3 frame và tập 23 người.')"
+assert needle in s
+s=s.replace(needle,needle+"\nfigure('model_versions.png','Hình 5. Chỉ số OOF theo phiên bản; nhãn trên cột nêu dung sai và số clip/người để tránh so sánh sai lệch.',6.7)")
+s=s.replace('Hình 5. Sơ đồ tổng quan dòng chảy dữ liệu','Hình 6. Sơ đồ tổng quan dòng chảy dữ liệu')
+s=s.replace('Hình 6. Minh họa bố trí camera','Hình 7. Minh họa bố trí camera')
+needle="# prevent orphaned headings\n"
+append="""# Appendix containing the source measurement matrix at readable landscape width\nsec2=doc.add_section(WD_SECTION.NEW_PAGE)\nsec2.orientation=WD_ORIENT.LANDSCAPE\nsec2.page_width=Inches(11); sec2.page_height=Inches(8.5)\nsec2.top_margin=Inches(.55); sec2.bottom_margin=Inches(.55); sec2.left_margin=Inches(.65); sec2.right_margin=Inches(.65)\nheading('Phụ lục A. Ma trận số đo gốc của 8 HLV',1)\np('Hình dưới đây được giữ từ tài liệu tổng hợp người thực hiện cung cấp. Ma trận thể hiện số đo từng tiêu chí theo từng HLV, phân loại chính/phụ, khoảng đạt và số HLV có dữ liệu. Đây là ảnh chụp bảng nguồn, không phải bảng đã tái lập từ YAML hiện hành.')\np('Lưu ý phiên bản: một số khoảng trong ảnh (ví dụ Vào chỗ 30–65°, Tĩnh 100–135°) là dải của bản cấu hình trước; YAML sprint_start V3.1 hiện đã siết một số ngưỡng (ví dụ Vào chỗ 40–65°, Tĩnh 110–135°). Khi trích dẫn trong luận văn, dùng bảng khoảng đạt V3.1 trong thân báo cáo cho cấu hình hiện tại; dùng phụ lục này để đối chiếu số đo thô và bối cảnh hiệu chuẩn trước đó.')\npara=doc.add_paragraph(); para.alignment=WD_ALIGN_PARAGRAPH.CENTER; para.paragraph_format.space_after=Pt(4)\npara.add_run().add_picture('.artifact_work/source_images/image2.png',width=Inches(9.55))\ncap=doc.add_paragraph(); cap.alignment=WD_ALIGN_PARAGRAPH.CENTER\nr=cap.add_run('Hình 8. Ma trận số đo tiêu chí và thống kê mô tả trong tài liệu nguồn.'); r.italic=True; r.font.size=Pt(9)\n\n"""
+assert needle in s;s=s.replace(needle,append+needle)
+p.write_text(s,encoding='utf-8')
+print('appendix + version visualization added')

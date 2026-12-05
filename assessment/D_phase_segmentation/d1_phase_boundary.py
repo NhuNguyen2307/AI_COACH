@@ -28,8 +28,10 @@ def run(argv=None) -> int:
     cfg = env.load_config()
     out = env.out_dir(HERE, "d1_phase_boundary")
     paths = [Path(p) for p in args.oof] if args.oof else oof.find_reports(env.cfg_get(cfg, "d.oof_glob", "reports/oof_*.json"))
+    missing = [str(x) for x in paths if not Path(x).exists()]
+    paths = [x for x in paths if Path(x).exists()]
     if not paths:
-        return report.no_data("D1", out, "không tìm thấy reports/oof_*.json.",
+        return report.no_data("D1", out, "không tìm thấy reports/oof_*.json" + (f" (thiếu: {missing})" if missing else "") + ".",
                               "python tools/training/eval_oof.py --tag model   # (thêm --group coach); heuristic: tools/training/make_heuristic_baseline.py")
     tols = env.cfg_get(cfg, "d.tol_ms", [50, 100, 200])
     head = float(env.cfg_get(cfg, "d.headline_ms", 200))

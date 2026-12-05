@@ -2,8 +2,8 @@
 import cv2
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QKeySequence
-from PyQt5.QtWidgets import (QCheckBox, QComboBox, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton,
-                             QShortcut, QSpinBox, QVBoxLayout, QWidget)
+from PyQt5.QtWidgets import (QCheckBox, QComboBox, QGroupBox, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit,
+                             QPushButton, QRadioButton, QShortcut, QSpinBox, QVBoxLayout, QWidget)
 
 from gui_app import constants as C
 from gui_app.services.config_service import ConfigService
@@ -34,6 +34,22 @@ class PhaseTab(QWidget):
         self.absent = [QCheckBox(C.PHASE_VI[p]) for p in C.PHASE_ORDER]
         for i, cb in enumerate(self.absent):
             cb.toggled.connect(lambda v, i=i: self._set_absent(i, v))
+        self.front_leg_group = QGroupBox("Chân trước trong tư thế xuất phát")
+        front_layout = QVBoxLayout(self.front_leg_group)
+        self.front_left = QRadioButton("Chân trái")
+        self.front_right = QRadioButton("Chân phải")
+        self.front_hint = QLabel("AI gợi ý sẽ hiện sau khi trích xuất. Hãy xem video và xác nhận chân của học viên hoặc huấn luyện viên:")
+        self.front_hint.setWordWrap(True)
+        self.front_confirm = QCheckBox("Tôi đã kiểm tra video và xác nhận chân trước")
+        self.front_leg_group.setEnabled(False)
+        for radio in (self.front_left, self.front_right):
+            radio.toggled.connect(self._front_choice_changed)
+        self.front_confirm.toggled.connect(lambda _checked: self._refresh())
+        front_layout.addWidget(self.front_hint)
+        front_layout.addWidget(self.front_right)
+        front_layout.addWidget(self.front_left)
+        front_layout.addWidget(self.front_confirm)
+        self._front_suggestion = None
         self.b_extract = QPushButton("Trích xuất pha"); self.b_extract.clicked.connect(self.extract)
         self.b_ok = QPushButton("OK – Chạy chấm điểm"); self.b_ok.setEnabled(False); self.b_ok.clicked.connect(self.ok)
         b_back = QPushButton("← Quay lại"); b_back.clicked.connect(self.back.emit)
@@ -53,6 +69,7 @@ class PhaseTab(QWidget):
         left = QVBoxLayout(); left.addWidget(self.player, 1); left.addWidget(self.timeline)
         left.addLayout(row1); left.addLayout(row2)
         right = QVBoxLayout(); right.addWidget(self.mode); right.addWidget(self.table)
+        right.addWidget(self.front_leg_group)
         right.addWidget(QLabel("Mô tả pha đang chọn")); right.addWidget(self.desc); right.addWidget(self.flags)
         foot = QHBoxLayout(); foot.addWidget(self.b_extract); foot.addStretch(); foot.addWidget(b_back); foot.addWidget(self.b_ok)
         body = QHBoxLayout(); body.addLayout(left, 3); body.addLayout(right, 2)
@@ -79,6 +96,14 @@ class PhaseTab(QWidget):
         self._load_cfg()
         self.player.load(str(self.ctx.input_video))
         self.b_extract.setText("Trích xuất lại" if self.review else "Trích xuất pha")
+        self.b_ok.setEnabled(False)
+        self.front_leg_group.setEnabled(False)
+        self.front_left.setAutoExclusive(False); self.front_right.setAutoExclusive(False)
+        self.front_left.setChecked(False); self.front_right.setChecked(False)
+        self.front_left.setAutoExclusive(True); self.front_right.setAutoExclusive(True)
+        self.front_confirm.setChecked(False)
+        self.front_hint.setText("AI gợi ý sẽ hiện sau khi trích xuất. Hãy xem video và xác nhận chân của học viên hoặc huấn luyện viên:")
+        self._front_suggestion = None
 
     def resizeEvent(self, e):
         super().resizeEvent(e); self.busy.resize(self.size())
@@ -111,6 +136,8 @@ class PhaseTab(QWidget):
             proposal = ManualProposal(n_frames=c.total_frames)
         c.proposal = proposal
         self.review = PhaseReviewService(proposal, c.input_video.name, c.fps, c.total_frames, manual=c.manual_mode)
+        self.front_leg_group.setEnabled(True)
+        self._suggest_front_leg(frames)
         c.auto_phases_path = c.session_dir / "phases_auto.phases.json"
         self.review.save_auto(c.auto_phases_path)
         self.mode.setText("✎ CHẾ ĐỘ ĐÁNH DẤU THỦ CÔNG — chưa có mô hình phân pha. Hãy tự đặt 4 biên." if c.manual_mode
@@ -157,6 +184,32 @@ class PhaseTab(QWidget):
         if self.review and self.review.is_absent(i) != v:
             self.review.set_absent(i, v); self._refresh()
 
+    def _suggest_front_leg(self, frames):
+        """Preselect heuristic suggestion; user must inspect and explicitly confirm."""
+        from core.side_mapping import majority_front_leg
+        side, vote_ratio = majority_front_leg(frames)
+        self._front_suggestion = side
+        self.front_left.blockSignals(True); self.front_right.blockSignals(True)
+        self.front_left.setChecked(side == "left")
+        self.front_right.setChecked(side == "right")
+        self.front_left.blockSignals(False); self.front_right.blockSignals(False)
+        self.front_confirm.setChecked(False)
+        if side:
+            side_vi = "trái" if side == "left" else "phải"
+            self.front_hint.setText(
+                f"AI gợi ý chân {side_vi} (tỷ lệ phiếu heuristic {vote_ratio:.0%}). "
+                "Đây chỉ là gợi ý; hãy xem video, sửa lựa chọn nếu cần, rồi tích xác nhận."
+            )
+        else:
+            self.front_hint.setText(
+                "Heuristic không đủ căn cứ để gợi ý. Hãy xem video, chọn chân trước rồi tích xác nhận."
+            )
+
+    def _front_choice_changed(self, checked):
+        if checked:
+            self.front_confirm.setChecked(False)
+        self._refresh()
+
     def _do(self, name):
         if self.review: getattr(self.review, name)(); self._refresh()
 
@@ -167,7 +220,8 @@ class PhaseTab(QWidget):
         for i, cb in enumerate(self.absent):
             cb.blockSignals(True); cb.setChecked(r.is_absent(i)); cb.blockSignals(False)
         errs, warns = r.validate(), r.warnings()
-        self.b_ok.setEnabled(not errs)                                              # lỗi -> khóa OK
+        front_selected = self.front_left.isChecked() or self.front_right.isChecked()
+        self.b_ok.setEnabled(not errs and front_selected and self.front_confirm.isChecked())
         base = self._flags_base          # giữ chuỗi gốc, không đọc ngược từ nhãn (nhãn có thể đã được dịch)
         extra = ("✗ " + "; ".join(errs)) if errs else (("⚠ " + "; ".join(warns)) if warns else "")
         self.flags.setText("\n".join(x for x in (base, extra) if x))
@@ -212,9 +266,12 @@ class PhaseTab(QWidget):
         c = self.ctx
         try:
             c.phases_path = c.session_dir / "phases.phases.json"
-            c.phase_set = r.save_reviewed(c.auto_phases_path, c.phases_path)
+            front_leg = "left" if self.front_left.isChecked() else "right"
+            c.phase_set = r.save_reviewed(c.auto_phases_path, c.phases_path, front_leg_override=front_leg)
         except Exception as e:
             QMessageBox.critical(self, "Không lưu được nhãn pha", str(e)); return
         self.approved.emit()
+
+
 
 

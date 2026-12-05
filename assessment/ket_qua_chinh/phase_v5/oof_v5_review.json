@@ -1,0 +1,510 @@
+{
+ "tag": "v5_review",
+ "cfg": {
+  "scales_s": [
+   0.25,
+   0.5,
+   1.0
+  ],
+  "min_conf": 0.3,
+  "max_gap_s": 0.3,
+  "smooth_s": 0.1,
+  "z_clip": 8.0,
+  "ground_percentile": 95.0,
+  "long_scales_s": [
+   2.0,
+   4.0
+  ],
+  "time_features": true,
+  "include_torso_scale": true
+ },
+ "clf_params": {},
+ "backend": "lightgbm",
+ "group": "coach",
+ "seed": 0,
+ "skip_penalty": 4.0,
+ "emission_scale": 0.5,
+ "n_clips": 23,
+ "headline_tol_s": 0.2,
+ "headline": {
+  "mean": 0.6695652173913045,
+  "lo": 0.5652173913043478,
+  "hi": 0.7565217391304349
+ },
+ "frame3": 0.45217391304347815,
+ "means": {
+  "0.1": 0.4956521739130435,
+  "0.2": 0.6695652173913045,
+  "0.3": 0.7478260869565219,
+  "0.5": 0.8347826086956524
+ },
+ "tables": {
+  "0.1": {
+   "start:vao_cho": {
+    "within": 0.13043478260869565,
+    "n": 23,
+    "miss": 2,
+    "median_abs_s": 0.5666666666666647
+   },
+   "start:static": {
+    "within": 0.5652173913043478,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.09999999999999964
+   },
+   "start:sprint_start": {
+    "within": 0.6086956521739131,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "start:drive_phase": {
+    "within": 0.6956521739130435,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "end:last": {
+    "within": 0.4782608695652174,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.11666666666666625
+   }
+  },
+  "0.2": {
+   "start:vao_cho": {
+    "within": 0.2608695652173913,
+    "n": 23,
+    "miss": 2,
+    "median_abs_s": 0.5666666666666647
+   },
+   "start:static": {
+    "within": 0.6956521739130435,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.09999999999999964
+   },
+   "start:sprint_start": {
+    "within": 0.782608695652174,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "start:drive_phase": {
+    "within": 0.8695652173913043,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "end:last": {
+    "within": 0.7391304347826086,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.11666666666666625
+   }
+  },
+  "0.3": {
+   "start:vao_cho": {
+    "within": 0.34782608695652173,
+    "n": 23,
+    "miss": 2,
+    "median_abs_s": 0.5666666666666647
+   },
+   "start:static": {
+    "within": 0.782608695652174,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.09999999999999964
+   },
+   "start:sprint_start": {
+    "within": 0.8695652173913043,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "start:drive_phase": {
+    "within": 0.8695652173913043,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "end:last": {
+    "within": 0.8695652173913043,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.11666666666666625
+   }
+  },
+  "0.5": {
+   "start:vao_cho": {
+    "within": 0.43478260869565216,
+    "n": 23,
+    "miss": 2,
+    "median_abs_s": 0.5666666666666647
+   },
+   "start:static": {
+    "within": 0.8260869565217391,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.09999999999999964
+   },
+   "start:sprint_start": {
+    "within": 0.9565217391304348,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "start:drive_phase": {
+    "within": 0.9565217391304348,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.06666666666666643
+   },
+   "end:last": {
+    "within": 1.0,
+    "n": 23,
+    "miss": 0,
+    "median_abs_s": 0.11666666666666625
+   }
+  }
+ },
+ "peak_prob": 0.9726897558932693,
+ "confusion": [
+  [
+   9484,
+   318,
+   76,
+   0,
+   0,
+   0
+  ],
+  [
+   236,
+   781,
+   102,
+   0,
+   0,
+   0
+  ],
+  [
+   195,
+   55,
+   2262,
+   72,
+   0,
+   0
+  ],
+  [
+   15,
+   0,
+   69,
+   426,
+   71,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   31,
+   752,
+   56
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   66,
+   195
+  ]
+ ],
+ "classes": [
+  "outside_pre",
+  "vao_cho",
+  "static",
+  "sprint_start",
+  "drive_phase",
+  "outside_post"
+ ],
+ "per_clip": [
+  {
+   "stem": "coach_HLV01_running_v001",
+   "person": "coach:HLV01",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 7,
+    "start:static": -1,
+    "start:sprint_start": -7,
+    "start:drive_phase": -6,
+    "end:last": 8
+   }
+  },
+  {
+   "stem": "coach_HLV011_running_v001",
+   "person": "coach:HLV011",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 1,
+    "start:static": 2,
+    "start:sprint_start": -1,
+    "start:drive_phase": 0,
+    "end:last": -1
+   }
+  },
+  {
+   "stem": "coach_HLV012_running_v001",
+   "person": "coach:HLV012",
+   "fps": 60.00000000000021,
+   "diffs": {
+    "start:vao_cho": -67,
+    "start:static": -82,
+    "start:sprint_start": -10,
+    "start:drive_phase": 2,
+    "end:last": 9
+   }
+  },
+  {
+   "stem": "coach_HLV013_running_v001",
+   "person": "coach:HLV013",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -2,
+    "start:static": 4,
+    "start:sprint_start": 1,
+    "start:drive_phase": 2,
+    "end:last": 2
+   }
+  },
+  {
+   "stem": "coach_HLV014_running_v001",
+   "person": "coach:HLV014",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -4,
+    "start:static": 0,
+    "start:sprint_start": 1,
+    "start:drive_phase": 6,
+    "end:last": 6
+   }
+  },
+  {
+   "stem": "coach_HLV015_running_v001",
+   "person": "coach:HLV015",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": null,
+    "start:static": 184,
+    "start:sprint_start": -3,
+    "start:drive_phase": 3,
+    "end:last": 0
+   }
+  },
+  {
+   "stem": "coach_HLV016_running_v001",
+   "person": "coach:HLV016",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -5,
+    "start:static": 0,
+    "start:sprint_start": -12,
+    "start:drive_phase": -3,
+    "end:last": -8
+   }
+  },
+  {
+   "stem": "coach_HLV017_running_v001",
+   "person": "coach:HLV017",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 27,
+    "start:static": 8,
+    "start:sprint_start": -4,
+    "start:drive_phase": 0,
+    "end:last": 0
+   }
+  },
+  {
+   "stem": "coach_HLV018_running_v001",
+   "person": "coach:HLV018",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 27,
+    "start:static": 0,
+    "start:sprint_start": 7,
+    "start:drive_phase": 1,
+    "end:last": -1
+   }
+  },
+  {
+   "stem": "coach_HLV019_running_v001",
+   "person": "coach:HLV019",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -19,
+    "start:static": 1,
+    "start:sprint_start": -1,
+    "start:drive_phase": 0,
+    "end:last": -11
+   }
+  },
+  {
+   "stem": "coach_HLV02_running_v001",
+   "person": "coach:HLV02",
+   "fps": 60.00000000000021,
+   "diffs": {
+    "start:vao_cho": -45,
+    "start:static": -9,
+    "start:sprint_start": -2,
+    "start:drive_phase": 11,
+    "end:last": 6
+   }
+  },
+  {
+   "stem": "coach_HLV020_running_v001",
+   "person": "coach:HLV020",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 1,
+    "start:static": -3,
+    "start:sprint_start": 1,
+    "start:drive_phase": 2,
+    "end:last": 7
+   }
+  },
+  {
+   "stem": "coach_HLV021_running_v001",
+   "person": "coach:HLV021",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -18,
+    "start:static": -2,
+    "start:sprint_start": 1,
+    "start:drive_phase": 0,
+    "end:last": 3
+   }
+  },
+  {
+   "stem": "coach_HLV022_running_v001",
+   "person": "coach:HLV022",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 29,
+    "start:static": 12,
+    "start:sprint_start": 2,
+    "start:drive_phase": 1,
+    "end:last": -1
+   }
+  },
+  {
+   "stem": "coach_HLV023_running_v001",
+   "person": "coach:HLV023",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -11,
+    "start:static": -3,
+    "start:sprint_start": 0,
+    "start:drive_phase": -1,
+    "end:last": 0
+   }
+  },
+  {
+   "stem": "coach_HLV03_running_v001",
+   "person": "coach:HLV03",
+   "fps": 25.000000000000533,
+   "diffs": {
+    "start:vao_cho": 103,
+    "start:static": 24,
+    "start:sprint_start": 10,
+    "start:drive_phase": -9,
+    "end:last": -11
+   }
+  },
+  {
+   "stem": "coach_HLV04_running_v001",
+   "person": "coach:HLV04",
+   "fps": 60.00000000000021,
+   "diffs": {
+    "start:vao_cho": -34,
+    "start:static": -11,
+    "start:sprint_start": -5,
+    "start:drive_phase": 2,
+    "end:last": 12
+   }
+  },
+  {
+   "stem": "coach_HLV05_running_v001",
+   "person": "coach:HLV05",
+   "fps": 60.00000000000021,
+   "diffs": {
+    "start:vao_cho": -25,
+    "start:static": 2,
+    "start:sprint_start": -10,
+    "start:drive_phase": -4,
+    "end:last": 7
+   }
+  },
+  {
+   "stem": "coach_HLV06_running_v001",
+   "person": "coach:HLV06",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": null,
+    "start:static": 36,
+    "start:sprint_start": -6,
+    "start:drive_phase": -2,
+    "end:last": 5
+   }
+  },
+  {
+   "stem": "coach_HLV07_running_v001",
+   "person": "coach:HLV07",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": 8,
+    "start:static": 1,
+    "start:sprint_start": 46,
+    "start:drive_phase": -18,
+    "end:last": -10
+   }
+  },
+  {
+   "stem": "coach_HLV08_running_v001",
+   "person": "coach:HLV08",
+   "fps": 30.000000000000107,
+   "diffs": {
+    "start:vao_cho": -4,
+    "start:static": 0,
+    "start:sprint_start": 1,
+    "start:drive_phase": -11,
+    "end:last": -2
+   }
+  },
+  {
+   "stem": "coach_HLV09_running_v001",
+   "person": "coach:HLV09",
+   "fps": 60.00000000000021,
+   "diffs": {
+    "start:vao_cho": -47,
+    "start:static": 1,
+    "start:sprint_start": -4,
+    "start:drive_phase": -5,
+    "end:last": -10
+   }
+  },
+  {
+   "stem": "coach_HLV10_running_v001",
+   "person": "coach:HLV10",
+   "fps": 60.00000000000021,
+   "diffs": {
+    "start:vao_cho": -64,
+    "start:static": -18,
+    "start:sprint_start": -1,
+    "start:drive_phase": -7,
+    "end:last": -2
+   }
+  }
+ ],
+ "sweep": null,
+ "minutes": 2.2810418168703714
+}

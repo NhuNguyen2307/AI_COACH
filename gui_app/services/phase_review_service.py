@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -90,14 +90,15 @@ class PhaseReviewService:
         return {n: (self.b[i], self.b[i + 1] - 1) for i, n in enumerate(PHASE_ORDER)
                 if self.b[i + 1] > self.b[i]}
 
-    def to_phase_set(self, marked_by: str = "auto") -> PhaseSet:
+    def to_phase_set(self, marked_by: str = "auto", front_leg_override: Optional[str] = None) -> PhaseSet:
         rep = Rep.from_windows({n: self.windows().get(n) for n in PHASE_ORDER})
         orig = {n: (PhaseWindow(self.initial[i], self.initial[i + 1] - 1).to_dict()
                     if self.initial[i + 1] > self.initial[i] else PhaseWindow(absent=True).to_dict())
                 for i, n in enumerate(PHASE_ORDER)}
+        extra = {"front_leg_override": front_leg_override} if front_leg_override in ("left", "right") else {}
         return PhaseSet(video=self.video_name, fps=float(self.fps), total_frames=int(self.total),
                         reps=[rep], marked_by=marked_by, auto_meta=self.proposal.auto_meta(),
-                        auto_phases=orig)
+                        auto_phases=orig, extra=extra)
 
     def validate(self) -> List[str]:
         return self.to_phase_set().validate()
@@ -112,8 +113,9 @@ class PhaseReviewService:
     def save_auto(self, path: Path) -> None:
         save_phases(path, self.to_phase_set("auto"), validate=True)
 
-    def save_reviewed(self, auto_path: Path, out_path: Path) -> PhaseSet:
-        ps = self.to_phase_set("manual" if self.manual else "auto_reviewed")
+    def save_reviewed(self, auto_path: Path, out_path: Path,
+                      front_leg_override: Optional[str] = None) -> PhaseSet:
+        ps = self.to_phase_set("manual" if self.manual else "auto_reviewed", front_leg_override)
         ps.review = {"edits": list(self.edit_log), "seconds_spent": round(time.monotonic() - self.t0, 2),
                      "accepted_all": self.edits == 0, "source_file": str(auto_path)}
         errs = ps.validate()

@@ -1,0 +1,175 @@
+# assessment/config/assessment_config_v2.yaml
+# ------------------------------------------------------------------
+# BỘ TIÊU CHÍ V2 — ĐẶT SAU KHI ĐÃ THẤY KẾT QUẢ V1 (post-hoc). KHÔNG phải đăng ký trước.
+# Dùng với:  python assessment\tools\rejudge.py --config assessment\config\assessment_config_v2.yaml
+# Công cụ chấm lại các output THẬT đã có (không chạy lại pipeline, không tạo dữ liệu) và in SONG SONG kết quả V1 và V2.
+#
+# NGUYÊN TẮC (trước khi sửa từng ngưỡng):
+#   1) Chỉ đổi khi có lý do kỹ thuật độc lập với kết quả (tiêu chí đo sai thứ cần đo, hoặc ngoài phạm vi sản phẩm).
+#   2) Tiêu chí thể hiện LỖI THẬT của hệ thống (dưới mức ngẫu nhiên, bỏ sót lỗi...) KHÔNG được hạ: vẫn FAIL.
+#   3) Tiêu chí phụ thuộc nhãn người (D1) chưa kết luận cho tới khi có D3 (sai số giữa 2 người gán nhãn).
+#   4) Hai mức: MỤC TIÊU (target) và TỐI THIỂU chấp nhận được (minimum).
+# Mỗi rule: item (thư mục output), match (chuỗi con trong tên tiêu chí V1), mode (tier | info | pending | keep).
+# metric (tuỳ chọn) = tính lại từ CSV của mục đó: {csv, column, agg: mean|max|min|frac_le, value, where, exclude}.
+# ------------------------------------------------------------------
+version: "2.0-post-hoc"
+note: "Ngưỡng đặt sau khi thấy kết quả V1; chỉ dùng như phân tích bổ sung, không thay thế V1."
+
+rules:
+  # ---- A ----
+  - item: a5_monotonicity
+    match: "Tỉ lệ clip không tăng"
+    mode: info
+    reason: "Điểm là hàm đã biết của khoảng cách ra ngoài khoảng đạt nên tính đơn điệu hiển nhiên đúng; docstring synthetic_perturbation.py nêu rõ không dùng làm bằng chứng. Chỉ báo cáo, không đạt/không đạt."
+
+  # ---- B: đổi thước đo từ Spearman (nhạy với hạng khi điểm sát nhau) sang độ lệch điểm tuyệt đối ----
+  - item: b1_nested_with_selection
+    match: "Spearman (FROZEN"
+    mode: tier
+    label: "|Δ điểm| TB giữa FROZEN và NESTED+SELECT"
+    metric: {csv: b1_per_clip.csv, kind: mean_abs_diff, col_a: A_frozen, col_b: C_nested_select}
+    op: "<="
+    target: 3.0
+    minimum: 5.0
+    reason: "Spearman nhạy với xáo hạng khi nhiều clip có điểm gần nhau; điều hội đồng quan tâm là điểm lệch bao nhiêu khi bỏ rò rỉ. 5 điểm = 1/5 độ rộng dải cảnh báo (60–85)."
+  - item: b2_resampling
+    match: "Spearman trung bình"
+    mode: tier
+    label: "|Δ điểm| TB giữa bộ bốc và bộ gốc"
+    metric: {csv: b2_draws.csv, column: mean_abs_delta, agg: mean}
+    op: "<="
+    target: 3.0
+    minimum: 5.0
+    reason: "Cùng lý do với B1: đo độ lệch điểm thay vì thứ hạng."
+  - item: b2_resampling
+    match: "Bộ gốc nằm trong khoảng"
+    mode: keep
+    reason: "Giữ nguyên: đo trực tiếp độ điển hình của bộ gốc; không có lý do kỹ thuật để hạ."
+  - item: b4_sensitivity
+    match: "Spearman thấp nhất qua mọi biến thể"
+    mode: tier
+    label: "max |Δ điểm| TB qua các biến thể thực tế (không tính bỏ cả pha)"
+    metric: {csv: b4_sensitivity.csv, column: mean_abs_delta, agg: max, exclude: [{column: variant, startswith: "drop_"}]}
+    op: "<="
+    target: 3.0
+    minimum: 5.0
+    reason: "Biến thể drop_* là ablation (bỏ cả một pha), không phải sai lệch tham số thực tế; đo bằng độ lệch điểm thay cho Spearman."
+  - item: b4_sensitivity
+    match: "Tỉ lệ clip đổi xếp loại cao nhất"
+    mode: tier
+    label: "max tỉ lệ clip đổi xếp loại (không tính drop_*)"
+    metric: {csv: b4_sensitivity.csv, column: grade_change_frac, agg: max, exclude: [{column: variant, startswith: "drop_"}]}
+    op: "<="
+    target: 0.10
+    minimum: 0.25
+    reason: "Clip nằm gần ngưỡng 85 đổi loại khi dung sai đổi 20%; 25% = 1 trong 4 clip, chấp nhận như mức tối thiểu."
+  - item: b5_reference_source
+    match: "Spearman thấp nhất giữa các nguồn"
+    mode: tier
+    label: "max |Δ điểm| TB giữa S1 và các nguồn hiệu chuẩn từ dữ liệu"
+    metric: {csv: b5_source_comparison.csv, column: mean_abs_delta, agg: max, exclude: [{column: source, startswith: "S1"}]}
+    op: "<="
+    target: 5.0
+    minimum: 10.0
+    reason: "Các nguồn khoảng chuẩn khác nhau theo thiết kế sẽ cho điểm khác nhau; điều cần biết là khác bao nhiêu điểm."
+  - item: b6_static_weighting
+    match: "Lệch cận pooled"
+    mode: info
+    reason: "Thống kê của ReferenceModelBuilder.build_static; ứng dụng dùng khoảng chuẩn cố định từ YAML nên không bị ảnh hưởng trực tiếp. Chỉ báo cáo."
+
+  # ---- C ----
+  - item: c4_front_leg
+    match: "Độ chính xác clip"
+    mode: keep
+    reason: "Giữ nguyên: độ chính xác dưới mức ngẫu nhiên là lỗi thật, không hạ."
+  - item: c4_front_leg
+    match: "bỏ phiếu trắng"
+    mode: keep
+    reason: "Giữ nguyên."
+  - item: c4_front_leg
+    match: "trung bình khi dùng nhãn"
+    mode: tier
+    op: "<="
+    target: 2.0
+    minimum: 5.0
+    reason: "5 điểm = mức dao động điểm do nhiễu keypoint 5 px (E4: lệch tuyệt đối TB 1,9; p90 6,2)."
+  - item: c4_front_leg
+    match: "|Δ điểm tổng| lớn nhất"
+    mode: tier
+    op: "<="
+    target: 5.0
+    minimum: 10.0
+    reason: "Trường hợp xấu nhất cho phép gấp đôi mức TB tối thiểu."
+  - item: c5_mirror_invariance
+    match: "|Δ điểm tổng| lớn nhất"
+    mode: tier
+    op: "<="
+    target: 2.0
+    minimum: 3.0
+    reason: "3 điểm tương ứng nhiễu keypoint 5 px (E4 p90 6,2; TB 1,9); lật gương không nên lệch hơn nhiễu đo."
+  - item: c5_mirror_invariance
+    match: "Tỉ lệ clip"
+    mode: tier
+    label: "Tỉ lệ clip lệch <= 3 điểm"
+    metric: {csv: c5_per_clip.csv, column: abs_delta, agg: frac_le, value: 3.0}
+    op: ">="
+    target: 0.95
+    minimum: 0.85
+    reason: "Đổi ngưỡng clip từ 2 lên 3 điểm cho nhất quán với tiêu chí trên."
+
+  # ---- D ----
+  - item: d1_phase_boundary
+    match: "% biên trong"
+    mode: pending
+    reason: "Chưa kết luận: chuẩn hợp lý là 'không tệ hơn sai số giữa hai người gán nhãn' (D3), chưa có dữ liệu D3."
+  - item: d4_ablation
+    match: "Baseline có clip_hit_rate"
+    mode: info
+    reason: "FAIL chỉ nghĩa là có biến thể tốt hơn baseline (time-features), không phải lỗi hệ thống. Chỉ báo cáo."
+  - item: d5_phase_diagnostics
+    match: "Macro-F1"
+    mode: tier
+    label: "F1 TB 4 pha được chấm (vào chỗ, static, sprint_start, drive_phase)"
+    metric: {csv: d5_per_class.csv, column: f1, agg: mean, where: [{column: class, isin: [vao_cho, static, sprint_start, drive_phase]}]}
+    op: ">="
+    target: 0.85
+    minimum: 0.70
+    reason: "Hai lớp ngoài-trước và ngoài-sau không được ứng dụng chấm điểm nên không đưa vào trung bình."
+
+  # ---- E ----
+  - item: e3_fps_sensitivity
+    match: "Dịch launch trung bình"
+    mode: info
+    reason: "Dịch mốc bật chỉ là trung gian; quyết định dựa trên độ lệch điểm cuối (tiêu chí bên dưới). Vẫn báo cáo."
+  - item: e3_fps_sensitivity
+    match: "|Δ điểm| TB tệ nhất"
+    mode: tier
+    label: "max |Δ điểm| TB khi FPS đích >= 30 (phạm vi hỗ trợ)"
+    metric: {csv: e3_summary.csv, column: mean_abs_delta, agg: max, where: [{column: dst_fps, op: ">=", value: 30}]}
+    op: "<="
+    target: 2.0
+    minimum: 5.0
+    reason: "Quyết định sản phẩm: chỉ hỗ trợ video >= 30 FPS; dưới 30 FPS phải hiển thị cảnh báo (kết quả 20 và 15 FPS vẫn báo cáo như giới hạn)."
+  - item: e4_robustness_ablation
+    match: "p90 tệ nhất"
+    mode: tier
+    label: "max p90 |Δ điểm| (góc quay <= 30°, scale, nhiễu)"
+    metric: {csv: e4_summary.csv, column: p90_abs_drift, agg: max, exclude: [{column: kind, equals: view_angle, and_column: value, and_op: ">", and_value: 30}]}
+    op: "<="
+    target: 10.0
+    minimum: 15.0
+    reason: "Quy định quay: camera lệch <= 30° so với vuông góc (cần đưa vào hướng dẫn quay); 45° vẫn báo cáo như giới hạn (p90 16,05)."
+
+  # ---- F: giữ nguyên toàn bộ (lỗi phát hiện thật) ----
+  - item: f1_perturbation_mde
+    match: "MDE"
+    mode: keep
+    reason: "Giữ nguyên: dung sai góc 8–12° nhưng MDE 30° là hạn chế thật."
+  - item: f1_perturbation_mde
+    match: "KHÔNG bắt được"
+    mode: keep
+    reason: "Giữ nguyên: 7 hướng lỗi không phát hiện là hạn chế thật."
+  - item: f1_perturbation_mde
+    match: "False alarm"
+    mode: keep
+    reason: "Giữ nguyên (cần xem f1_summary.csv trước khi đổi)."

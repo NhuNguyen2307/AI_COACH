@@ -1,0 +1,12 @@
+﻿code,overall_score,vao_cho,static,sprint_start,error_tags,notes
+V001,70,70,59,93,vao_cho.knee_back_angle:high|static.knee_back_angle:high|static.hip_above_shoulder_norm:low,
+V002,61,37,54,86,vao_cho.knee_front_angle:high|vao_cho.knee_back_angle:high|static.knee_back_angle:high|static.hip_above_shoulder_norm:low,
+V003,98,98,98,98,vao_cho.knee_back_angle:high|vao_cho.wrist_width_ratio:low,
+V004,73,72,51,98,static.knee_front_angle:low|static.knee_front_angle:high|static.knee_back_angle:high,
+V005,91,78,89,96,vao_cho.trunk_thigh_angle:high|vao_cho.elbow:low,
+V006,88,85,83,96,static.knee_front_angle:low,
+V007,95,86,98,94,vao_cho.knee_back_angle:high,
+V008,70,62,60,88,vao_cho.knee_back_angle:high|static.hip_above_shoulder_norm:low|static.elbow:low,
+V009,80,55,91,89,vao_cho.knee_back_angle:high|vao_cho.wrist_width_ratio:low,
+V010,84,84,74,97,vao_cho.knee_front_angle:high|static.knee_back_angle:high|static.hip_above_shoulder_norm:low,
+V011,78,77,64,98,vao_cho.knee_back_angle:high|static.knee_back_angle:high|static.hip_above_shoulder_norm:low,

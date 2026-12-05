@@ -523,7 +523,9 @@ class FeatureExtractor:
             "angle_trunk",
         ),
         num_resample_points: int = 101,
+        min_temporal_fps: float = 60.0,
     ):
+        self.min_temporal_fps = min_temporal_fps
         self.normalizer = Normalizer()
         self.anomaly_detector = AnomalyDetector(anomaly_thresholds)
         self.sprint_start_anomaly_detector = AnomalyDetector(
@@ -666,7 +668,7 @@ class FeatureExtractor:
         sequence: List[PoseFrame],
         fps: float,
         windows: Dict[str, Tuple[int, int]],
-        front_side_hint: Optional[str] = None,
+        front_leg_hint: Optional[str] = None,
     ) -> FeatureBundle:
         """
         Variant của extract_sprint_start_full() nhưng dùng WINDOWS do caller
@@ -678,6 +680,8 @@ class FeatureExtractor:
             fps: FPS video.
             windows: Dict[phase_name -> (start_frame, end_frame)].
                      Phải có đủ 4 phase: vao_cho, static, sprint_start, drive_phase.
+            front_leg_hint: chân trước theo nhãn giải phẫu của pose ("left"/"right").
+                            None thì Normalizer mới dùng majority heuristic.
 
         Returns:
             FeatureBundle giống hệt extract_sprint_start_full().
@@ -685,7 +689,7 @@ class FeatureExtractor:
         if not sequence:
             raise ValueError("sequence rỗng")
 
-        normalized = self.normalizer.normalize_sequence(sequence, front_side_hint=front_side_hint)
+        normalized = self.normalizer.normalize_sequence(sequence, front_side_hint=front_leg_hint)
         labels = self.sprint_start_anomaly_detector.detect(sequence, normalized, fps)
         state_summary = summarize_labels(labels)
 
@@ -1118,6 +1122,8 @@ class FeatureExtractor:
         # --- Trich tin hieu 1D qua cac frame drive_phase ---
         ankle_y_left  = np.full(n, np.nan, dtype=np.float64)
         ankle_y_right = np.full(n, np.nan, dtype=np.float64)
+        ankle_x_left = np.full(n, np.nan)
+        ankle_x_right = np.full(n, np.nan)
         body_x        = np.full(n, np.nan, dtype=np.float64)
         trunk_angle   = np.full(n, np.nan, dtype=np.float64)
 
@@ -1128,6 +1134,10 @@ class FeatureExtractor:
             try:
                 ankle_y_left[pos]  = float(pf.get("left_ankle")[1])
                 ankle_y_right[pos] = float(pf.get("right_ankle")[1])
+                if pf.get_conf("left_ankle") >= self.normalizer.min_joint_conf:
+                    ankle_x_left[pos] = pf.get("left_ankle")[0]
+                if pf.get_conf("right_ankle") >= self.normalizer.min_joint_conf:
+                    ankle_x_right[pos] = pf.get("right_ankle")[0]
                 ms_x = (float(pf.get("left_shoulder")[0])
                         + float(pf.get("right_shoulder")[0])) / 2.0
                 mh_x = (float(pf.get("left_hip")[0])
@@ -1164,6 +1174,7 @@ class FeatureExtractor:
             shoulder_width_px=shoulder_width_px,
             fps=fps,
             max_steps=8,
+            ankle_x_left=ankle_x_left, ankle_x_right=ankle_x_right,
         )
 
         return DrivePhaseSummary(
@@ -1201,15 +1212,15 @@ class FeatureExtractor:
         )
 
     # ------------------------------------------------------------------
-    @staticmethod
     def _build_quality_flags(
+        self,
         sequence: List[PoseFrame],
         normalized: List[NormalizedFrame],
         fps: float,
         state_summary: Dict[str, float],
     ) -> Dict[str, bool]:
         flags: Dict[str, bool] = {
-            "low_fps": fps < 60.0,
+            "low_fps": fps < self.min_temporal_fps,
             "insufficient_data": state_summary.get(FrameState.INVALID.value, 0.0) > 0.10,
             "low_resolution": False,
             "wrist_low_confidence": False,

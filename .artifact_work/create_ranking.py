@@ -5,7 +5,7 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.formatting.rule import ColorScaleRule
 from openpyxl.utils import get_column_letter
 
-BASE = Path(r'C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH\output\bao_cao_23_HLV\report')
+BASE = Path(__file__).resolve().parents[1] / "output/bao_cao_23_HLV/report"
 SOURCE = BASE / 'tonghop.txt'
 OUT = BASE / 'ranking_chi_tiet_HLV.xlsx'
 TEXT = SOURCE.read_text(encoding='utf-8-sig')

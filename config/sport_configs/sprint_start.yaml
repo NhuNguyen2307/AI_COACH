@@ -1,6 +1,8 @@
 # config/sport_configs/sprint_start.yaml
 # ==================================================================
-# V3.1 (2026-11-24) — SIẾT CHUẨN THEO 8 HLV TỐT NHẤT — GIAO THỨC KHÔNG BÀN ĐẠP
+# V3.2 — hiệu chuẩn lại các góc phụ thuộc chân trước từ 8 HLV, theo phiếu nhận diện.
+# Chân phải trước: HLV01, HLV04, HLV07, HLV08, HLV023. Chân trái trước: HLV02, HLV03, HLV05.
+# Lịch sử V3.1 (2026-11-24) — SIẾT CHUẨN THEO 8 HLV TỐT NHẤT — GIAO THỨC KHÔNG BÀN ĐẠP
 # Kế thừa V3.0. Mục tiêu: thu hẹp khoảng đạt + dung sai để phân biệt rõ kỹ thuật đúng/sai
 # ở học viên, vẫn giữ điểm HLV cao (chấp nhận giảm nhẹ so với V3.0).
 #
@@ -136,51 +138,51 @@ feature_specs:
 
 feedback_advice:
   vao_cho:
-    "knee_front_angle:low":   "Gối chân trước gập quá sâu (<40°); nâng hông nhẹ hoặc nới khoảng cách chân trước."
-    "knee_front_angle:high":  "Gối chân trước mở quá (>65°); hạ thấp trọng tâm, gập gối sâu hơn."
-    "knee_back_angle:low":    "Gối chân sau gập quá sâu (<35°); kiểm tra khoảng cách chân sau."
-    "knee_back_angle:high":   "Gối chân sau mở quá (>60°); hạ gối sau xuống gần mặt đất hơn."
-    "wrist_width_ratio:low":  "Hai tay chống hẹp hơn vai; nới rộng hai tay về ngang vai."
-    "wrist_width_ratio:high": "Hai tay chống rộng hơn vai; thu hẹp hai tay về ngang vai."
-    "elbow_left:low":         "Tay trái đang gập khuỷu (<160°); duỗi thẳng tay chống."
-    "elbow_right:low":        "Tay phải đang gập khuỷu (<170°); duỗi thẳng tay chống."
-    "head_trunk_alignment:low":  "Đầu cúi quá thấp so với thân (<105°); giữ cổ thả lỏng, nhìn xuống mặt đất phía trước."
-    "head_trunk_alignment:high": "Đầu ngẩng quá cao so với thân (>160°); hạ cằm, giữ cột sống trung tính."
+    "knee_front_angle:low":   "Nếu gối trước co sát người, mở nhẹ góc gối khi vào chỗ. Dừng hình trước lúc nâng hông để xem lại."
+    "knee_front_angle:high":  "Nếu gối trước mở quá rộng khi hai tay đã chống đất, gập nhẹ gối trước rồi giữ tư thế để quay lại."
+    "knee_back_angle:low":    "Nếu gối sau co quá sát hông, dịch bàn chân sau ra sau từng chút rồi đặt lại gối."
+    "knee_back_angle:high":   "Nếu gối sau mở rộng, đặt lại chân sau gần hông hơn một chút và hạ gối về tư thế vào chỗ."
+    "wrist_width_ratio:low":  "Nếu thấy hai bàn tay chống quá sát nhau, đặt lại hai tay gần ngang vai. Nhờ người bên cạnh kiểm tra vì góc quay ngang có thể che tay phía xa."
+    "wrist_width_ratio:high": "Nếu hai tay chống rộng hơn vai, thu tay từng bên về gần dưới vai trước khi nâng hông."
+    "elbow_left:low":         "Nếu khuỷu tay trái chùng khi chống đất, duỗi tay nhẹ để vai được nâng đỡ; giữ khuỷu thoải mái."
+    "elbow_right:low":        "Nếu khuỷu tay phải chùng khi chống đất, duỗi tay nhẹ để vai được nâng đỡ; giữ khuỷu thoải mái."
+    "head_trunk_alignment:low":  "Nếu cằm gập sát ngực, thả lỏng cổ để đầu theo đường thân và nhìn xuống đường chạy."
+    "head_trunk_alignment:high": "Nếu đang ngẩng nhìn về đích, hạ tầm nhìn xuống mặt đường phía trước để cổ theo đường thân."
     "trunk_thigh_angle:low":  "Tham khảo: góc thân–đùi trước nhỏ (chưa có chuẩn xác lập)."
     "trunk_thigh_angle:high": "Tham khảo: góc thân–đùi trước lớn (chưa có chuẩn xác lập)."
   static:
-    "knee_front_angle:low":         "Góc gối trước gập quá sâu (<110°); nâng hông/thân lên nhẹ."
-    "knee_front_angle:high":        "Góc gối trước mở quá (>135°); hạ hông xuống, gập gối trước sâu hơn."
-    "knee_back_angle:low":          "Góc gối sau gập quá (<110°); kiểm tra khoảng cách chân sau."
-    "knee_back_angle:high":         "Góc gối sau duỗi quá (>125°); kiểm tra khoảng cách chân sau."
-    "hip_above_shoulder_norm:low":  "Hông chưa cao hơn vai đủ (chuẩn khoảng 13–20cm); nâng hông lên."
-    "hip_above_shoulder_norm:high": "Hông cao hơn vai quá nhiều; hạ hông xuống."
-    "elbow_left:low":               "Tay trái đang gập khuỷu (<160°); duỗi thẳng tay chống."
-    "elbow_right:low":              "Tay phải đang gập khuỷu (<160°); duỗi thẳng tay chống."
+    "knee_front_angle:low":         "Nếu gối trước vẫn co sâu sau khi nâng hông, nâng hông nhẹ để mở góc gối; giữ hai tay chống vững."
+    "knee_front_angle:high":        "Nếu gối trước gần duỗi thẳng khi chờ lệnh, hạ hông nhẹ và gập gối trước thêm một chút."
+    "knee_back_angle:low":          "Nếu gối sau co sát người ở tư thế chờ, thử đưa bàn chân sau lùi nhẹ khi chuẩn bị rồi vào lại tư thế Sẵn sàng."
+    "knee_back_angle:high":         "Nếu chân sau duỗi quá sớm, đặt bàn chân sau gần hông hơn một chút rồi nâng hông lại, giữ gối sau còn gập."
+    "hip_above_shoulder_norm:low":  "Nếu hông còn ngang hoặc thấp hơn vai lúc chờ lệnh, nâng hông nhẹ trong khi hai tay vẫn chống đất. So lại vị trí vai và hông ở khung ngay trước lúc bật."
+    "hip_above_shoulder_norm:high": "Nếu hông nhô quá cao so với vai, hạ hông từng chút, giữ tư thế ổn định rồi mới xuất phát."
+    "elbow_left:low":               "Nếu khuỷu tay trái chùng khi chống đất, duỗi tay nhẹ để vai được nâng đỡ; giữ khuỷu thoải mái."
+    "elbow_right:low":              "Nếu khuỷu tay phải chùng khi chống đất, duỗi tay nhẹ để vai được nâng đỡ; giữ khuỷu thoải mái."
     "shoulder_forward_norm:low":    "Tham khảo: vai chưa nhô đủ về trước (chưa có chuẩn xác lập)."
     "shoulder_forward_norm:high":   "Tham khảo: vai nhô quá nhiều, dễ mất cân bằng."
     "trunk_thigh_angle:low":        "Tham khảo: góc thân–đùi trước quá nhỏ (chưa có chuẩn xác lập)."
     "trunk_thigh_angle:high":       "Tham khảo: góc thân–đùi trước quá lớn."
   sprint_start:
-    "at_trunk_angle_vertical:low":  "Góc thân khi bật quá nhỏ (<50°); thân chưa lao đủ về trước."
-    "at_trunk_angle_vertical:high": "Góc thân khi bật quá lớn (>90°); thân còn quá thấp/chưa rời tư thế sẵn sàng."
-    "leg_ground_angle:low":         "Góc chân–mặt đất quá nhỏ (<30°) khi kết thúc đạp; chân đạp quá ngang."
-    "leg_ground_angle:high":        "Góc chân–mặt đất quá lớn (>45°) khi kết thúc đạp; đạp chưa đủ về sau."
-    "at_knee_front_angle:low":      "Gối chân trước còn gập quá sâu (<95°) khi bật; chưa đạp mở gối."
+    "at_trunk_angle_vertical:low":  "Nếu thân dựng sớm ngay lúc bật, giữ đầu và lưng theo một đường, đưa cả thân về trước khi đạp."
+    "at_trunk_angle_vertical:high": "Nếu ở thời điểm bật mà thân vẫn chúi thấp, kiểm tra mốc bật trước. Khi tập lại, để vai và hông cùng tiến về trước trong lúc đạp."
+    "leg_ground_angle:low":         "Xem khung cuối lúc chân đạp còn chạm đất. Nếu chân đạp gần song song mặt đất, thử nâng hông cùng thân khi đẩy người đi."
+    "leg_ground_angle:high":        "Nếu chân đạp gần thẳng đứng và người bật lên cao, hướng lực đạp ra sau để thân tiến về trước. Xem lại ngay trước lúc chân rời đất."
+    "at_knee_front_angle:low":      "Nếu chân trước rời đất khi gối còn co nhiều, tập đẩy mặt đất ra sau để gối mở dần qua động tác đạp, tránh khóa cứng gối."
     "front_leg_full_extension:low": "Tham khảo: chân trước chưa duỗi gần hoàn toàn khi đạp rời mặt đất."
     "rear_leg_leaves_first:low":    "Tham khảo: chân sau chưa rời mặt đất trước chân trước."
     "arm_leg_opposition:low":       "Tham khảo: tay đánh chưa đối diện chân sau."
     "first_step_timing:low":        "Tham khảo: bước chân đầu quá sớm."
     "first_step_timing:high":       "Tham khảo: bước chân đầu quá muộn."
   drive_phase:
-    "step_length_trend:low":            "Độ dài bước chưa tăng dần đủ rõ."
-    "step_length_trend:high":           "Độ dài bước tăng quá nhanh."
-    "cadence_trend:low":                "Tần số bước chưa tăng đủ."
-    "cadence_trend:high":               "Tần số bước tăng quá nhanh."
-    "contact_position_convergence:low": "Vị trí tiếp đất chưa hội tụ."
-    "contact_position_convergence:high": "Vị trí tiếp đất hội tụ quá mức."
-    "trunk_angle_vertical_trend:low":   "Thân chưa dựng thẳng dần đủ."
-    "trunk_angle_vertical_trend:high":  "Thân dựng quá nhanh."
+    "step_length_trend:low":            "Xem các lần bàn chân chạm đất liên tiếp. Nếu các bước ngắn dần, tập đạp ra sau để sải bước mở dần tự nhiên."
+    "step_length_trend:high":           "Nếu sải bước dài ra đột ngột do với chân về trước, rút ngắn bước đó và tăng sải từ từ."
+    "cadence_trend:low":                "Nếu các lần chạm đất cách nhau lâu dần và nhịp bị ngắt, tập vài bước đầu với nhịp tay chân liên tục."
+    "cadence_trend:high":               "Nếu đang tăng nhịp quá gấp khiến bước bị vụn, tập lại ở nhịp vừa sức rồi tăng dần."
+    "contact_position_convergence:low": "Dừng ở từng lần chạm đất và so vị trí bàn chân với hông. Cùng HLV xem bước nào đặt chân quá xa về trước rồi tập lại bước đó."
+    "contact_position_convergence:high": "Xem lại điểm tiếp đất qua từng bước cùng HLV; chỉ điều chỉnh vị trí bàn chân nếu video cho thấy bước bị với hoặc bị bó ngắn."
+    "trunk_angle_vertical_trend:low":   "Nếu thân dựng lên đột ngột trong các bước đầu, giữ độ nghiêng về trước và nâng thân dần theo từng bước."
+    "trunk_angle_vertical_trend:high":  "Nếu thân ngày càng chúi về trước, giữ đầu theo lưng và cho thân dựng dần khi tăng tốc."
 
 # ==================================================================
 # FIXED REFERENCE RANGES — V3.1 (siết theo 8 HLV tốt nhất)
@@ -189,13 +191,10 @@ feedback_advice:
 # ==================================================================
 fixed_reference_ranges:
   vao_cho:
-    # 8 HLV: 28.4 – 40.0 / 47.5 / 63.0 – 67.7. V3.0 [30,65] -> V3.1 [40,65] (cận dưới siết 10°).
-    # HLV03 (28.4°) sẽ bị trừ điểm — CẦN HLV duyệt bằng mắt.
-    - {feature_key: knee_front_angle, min: 40.0, max: 65.0, unit: "°",
-       source_note: "V3.1: P10–P90 8 HLV 40–63°, trung vị 47°; V3.0 [30,65]"}
-    # 8 HLV: 31.9 – 34.6 / 45.1 / 58.0 – 62.3. V3.0 [30,65] -> V3.1 [35,60].
-    - {feature_key: knee_back_angle,  min: 35.0, max: 60.0, unit: "°",
-       source_note: "V3.1: P10–P90 8 HLV 35–58°, trung vị 45°; V3.0 [30,65]"}
+    - {feature_key: knee_front_angle, min: 40.0, max: 55.0, unit: "°",
+       source_note: "V3.2: P10–P90 38.2–57.1° (8 HLV có số đo)"}
+    - {feature_key: knee_back_angle, min: 35.0, max: 65.0, unit: "°",
+       source_note: "V3.2: P10–P90 34.6–63.9° (8 HLV có số đo)"}
     # 6 HLV: 0.58 – 0.62 / 0.80 / 1.01 – 1.01 (n=6, ít). V3.0 [0.60,1.20] -> V3.1 [0.60,1.00].
     # Giáo trình ~1.0 (bằng vai) nên cận trên 1.00 hợp lý.
     - {feature_key: wrist_width_ratio, min: 0.60, max: 1.00, unit: ratio,
@@ -213,13 +212,10 @@ fixed_reference_ranges:
     # trunk_thigh_angle: vẫn INFO — không có chuẩn.
 
   static:
-    # 8 HLV: 109.7 – 110.4 / 113.7 / 133.0 – 134.7. V3.0 [100,135] -> V3.1 [110,135] (cận dưới siết 10°).
-    - {feature_key: knee_front_angle,        min: 110.0, max: 135.0, unit: "°",
-       source_note: "V3.1: P10–P90 8 HLV 110–133°, trung vị 114°; V3.0 [100,135]"}
-    # 8 HLV: 108.7 – 110.7 / 114.2 / 123.3 – 129.4. V3.0 [100,135] -> V3.1 [110,125] (siết cả hai đầu).
-    # HLV05 (129°) vượt nhẹ cận trên.
-    - {feature_key: knee_back_angle,         min: 110.0, max: 125.0, unit: "°",
-       source_note: "V3.1: P10–P90 8 HLV 111–123°, trung vị 114°; V3.0 [100,135]"}
+    - {feature_key: knee_front_angle, min: 110.0, max: 125.0, unit: "°",
+       source_note: "V3.2: P10–P90 111.4–126.8° (8 HLV có số đo)"}
+    - {feature_key: knee_back_angle, min: 110.0, max: 130.0, unit: "°",
+       source_note: "V3.2: P10–P90 109.4–130.9° (8 HLV có số đo)"}
     # 8 HLV: 0.27 – 0.29 / 0.34 / 0.45 – 0.48. V3.0 [0.22,0.44] -> V3.1 [0.30,0.45] (≈13.5–20cm, body_scale ~45cm).
     - {feature_key: hip_above_shoulder_norm, min: 0.30,  max: 0.45,  unit: ratio,
        source_note: "V3.1: P10–P90 8 HLV 0.29–0.45; cận trên ~20cm theo giáo trình; V3.0 [0.22,0.44]"}
@@ -236,13 +232,10 @@ fixed_reference_ranges:
     # gán sớm ở một số clip (xem ghi chú V3.0) — siết thêm ~[40,75] sau khi sửa mốc launch.
     - {feature_key: at_trunk_angle_vertical, min: 50.0, max: 90.0, unit: "°",
        source_note: "V3.1: P10–P90 8 HLV 48–89°, trung vị 76°; V3.0 [40,95]"}
-    # 8 HLV: 26.3 – 29.0 / 38.3 / 47.4 – 52.0. V3.0 [20,65] -> V3.1 [30,45] (dải hẹp nhất, 15°).
-    # HLV07 (26°) và HLV01 (52°) ra ngoài — CẦN HLV duyệt.
-    - {feature_key: leg_ground_angle,        min: 30.0,  max: 45.0,  unit: "°",
-       source_note: "V3.1: P10–P90 8 HLV 29–47°, trung vị 38°; V3.0 [20,65]"}
-    # 6 HLV: 90.0 – 93.2 / 126.8 / 156.2 – 178.1. V3.0 [80,180] -> V3.1 [95,180] (cận trên 180 = không giới hạn).
-    - {feature_key: at_knee_front_angle,     min: 95.0,  max: 180.0, unit: "°",
-       source_note: "V3.1: 6 HLV P10 93°; cận trên 180 = không giới hạn; V3.0 [80,180]"}
+    - {feature_key: leg_ground_angle, min: 35.0, max: 55.0, unit: "°",
+       source_note: "V3.2: P10–P90 35.1–52.6° (8 HLV có số đo)"}
+    - {feature_key: at_knee_front_angle, min: 130.0, max: 180.0, unit: "°",
+       source_note: "V3.2: P10–P90 127.8–174.5° (7 HLV có số đo), cận trên quy ước 180°"}
     # INFO (không chấm) — giữ nguyên lý do V3.0: front_leg_full_extension, rear_leg_leaves_first,
     #   arm_leg_opposition, first_step_timing (đo sai mốc / thiếu dữ liệu 39–65%).
 

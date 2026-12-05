@@ -54,7 +54,11 @@ def main_group(group_dir: Path, items: Dict[str, str], description: str, argv: O
             mod = importlib.import_module(items[code])
             codes[code] = int(mod.run(rest))
         except SystemExit as e:
-            codes[code] = int(e.code or 0)
+            if isinstance(e.code, str):          # thông báo lỗi thân thiện (vd YAML hỏng bảng mã): in ra, mã thoát 2
+                print(e.code)
+                codes[code] = 2
+            else:
+                codes[code] = int(e.code or 0)
         except Exception:  # noqa: BLE001
             traceback.print_exc()
             codes[code] = 2

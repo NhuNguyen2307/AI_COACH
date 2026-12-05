@@ -52,6 +52,7 @@ class SessionContext:
     overlay_path: Optional[Path] = None
     report_txt: Optional[Path] = None
     report_pdf: Optional[Path] = None
+    training_history: List[dict] = field(default_factory=list)
 
     def reset_from(self, step: Step) -> None:
         """Vô hiệu dây chuyền (mục 8 đặc tả)."""
@@ -63,5 +64,6 @@ class SessionContext:
             self.db_session_id = None
         if step <= Step.REPORT:
             self.report_txt = self.report_pdf = None
+            self.training_history = []
 
 

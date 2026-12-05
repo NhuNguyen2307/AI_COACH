@@ -1,7 +1,7 @@
 """Tab ③ Kết quả: video overlay dừng tại lỗi + danh sách phát hiện."""
 from PyQt5.QtCore import QTimer, pyqtSignal
-from PyQt5.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel, QMessageBox,
-                             QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget)
+from PyQt5.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
+                             QPushButton, QSpinBox, QVBoxLayout, QWidget)
 
 from gui_app import constants as C
 from gui_app.services.config_service import ConfigService
@@ -27,12 +27,15 @@ class ResultTab(QWidget):
         self.cards = PhaseScoreCards()
         self.player, self.panel = VideoPlayer(), FindingsPanel()
         self.card = ErrorCard(self._continue, self._next_error)
+        self.review_events = {}
+        self.review_windows = {}
+        self._resume_timer = QTimer(self)
+        self._resume_timer.setSingleShot(True)
+        self._resume_timer.timeout.connect(self._continue)
         self.auto = QCheckBox("Tự động dừng tại lỗi"); self.auto.setChecked(True)
         self.warn = QCheckBox("Dừng cả cảnh báo ⚠")
         self.resume = QSpinBox(); self.resume.setRange(0, 30); self.resume.setSpecialValueText("chờ bấm"); self.resume.setSuffix(" giây")
         self.speed = QComboBox(); self.speed.addItems(["0.25x", "0.5x", "1x", "2x"]); self.speed.setCurrentText("1x")
-        self.quality = QPlainTextEdit(readOnly=True); self.quality.setMaximumHeight(90)
-        gq = QGroupBox("Cảnh báo chất lượng (không phải lỗi của học viên)"); QVBoxLayout(gq).addWidget(self.quality)
         self.b_save = QPushButton("Lưu video…"); self.b_save.clicked.connect(self.save_video)
         b_back = QPushButton("← Sửa pha"); b_back.clicked.connect(self.back.emit)
         b_next = QPushButton("Sang báo cáo →"); b_next.clicked.connect(self.next_report.emit)
@@ -41,9 +44,8 @@ class ResultTab(QWidget):
             ctrl.addWidget(w)
         ctrl.addStretch()
         left = QVBoxLayout(); left.addWidget(self.player, 1); left.addWidget(self.card); left.addLayout(ctrl)
-        right = QVBoxLayout(); right.addWidget(self.panel, 3); right.addWidget(gq, 1)
         foot = QHBoxLayout(); foot.addWidget(self.b_save); foot.addStretch(); foot.addWidget(b_back); foot.addWidget(b_next)
-        body = QHBoxLayout(); body.addLayout(left, 3); body.addLayout(right, 2)
+        body = QHBoxLayout(); body.addLayout(left, 3); body.addWidget(self.panel, 2)
         root = QVBoxLayout(self)
         for w in (self.summary, self.cards): root.addWidget(w)
         root.addLayout(body, 1); root.addLayout(foot)
@@ -52,7 +54,8 @@ class ResultTab(QWidget):
         self.warn.toggled.connect(self._rebuild_pauses)
         self.speed.currentTextChanged.connect(lambda t: self.player.set_speed(float(t[:-1])))
         self.player.paused_at_event.connect(self._show_card)
-        self.panel.jump_to_frame.connect(self._jump)
+        self.player.frame_changed.connect(self._sync_card)
+        self.panel.finding_selected.connect(self._select_finding)
 
     def resizeEvent(self, e):
         super().resizeEvent(e); self.busy.resize(self.size())
@@ -70,15 +73,20 @@ class ResultTab(QWidget):
         self.summary.setText(txt)
         self.cards.set_result(r, weights)
         windows = self._windows()
+        self._resume_timer.stop()
+        self.review_windows = windows
+        review, _ = build_events(r, windows, reference=ref, for_review=True)
+        self.review_events = {event.phase: event for event in review}
         self.renderer = OverlayRenderer(c.frames, r, windows, c.fps, c.total_frames,
                                         source=c.phase_set.marked_by if c.phase_set else "auto_reviewed")
-        self.player.load(str(c.input_video))
         self.player.frame_hook = self.renderer.render
+        self.player.load(str(c.input_video))
         self.player.pauses, self.player.auto_pause = c.pauses, self.auto.isChecked()
-        self.panel.set_result(r, c.pauses, weights)
-        self.quality.setPlainText("\n".join(c.quality) or "Không có.")
-        if not c.pauses: self.card.message("Không phát hiện lỗi kỹ thuật cần dừng.")
-        else: self.card.hide()
+        self.panel.set_result(r, review, weights)
+        if review:
+            self._select_finding(review[0].phase, 0)
+        else:
+            self.card.message("Không có chỉ số cần xem lại trong các pha đã chấm.")
 
     def _windows(self):
         return {n: (w.start_frame, w.end_frame) for n, w in self.ctx.phase_set.reps[0].present()}
@@ -88,27 +96,44 @@ class ResultTab(QWidget):
         ref = reference_phases(getattr(self, "weights", None))
         self.ctx.pauses, self.ctx.quality = build_events(self.ctx.result, self._windows(), self.warn.isChecked(), ref)
         self.player.pauses = self.ctx.pauses
-        self.panel.set_result(self.ctx.result, self.ctx.pauses, getattr(self, "weights", None))
-        self.quality.setPlainText("\n".join(self.ctx.quality) or "Không có.")
 
     # ---- dừng / tiếp tục ----
     def _show_card(self, ev):
-        self.card.show_event(ev)
+        self._resume_timer.stop()
+        review = self.review_events[ev.phase]
+        row = ev.items[0]["row_index"]
+        index = next(i for i, item in enumerate(review.items) if item["row_index"] == row)
+        self.card.show_event(review, index)
         if self.resume.value() > 0:
-            QTimer.singleShot(self.resume.value() * 1000, lambda e=ev: self.card.ev is e and self._continue())
+            self._resume_timer.start(self.resume.value() * 1000)
 
     def _continue(self):
-        self.card.hide(); self.player.continue_play()
+        self._resume_timer.stop()
+        self.player.continue_play()
 
-    def _jump(self, frame: int):
-        self.player.stop(); self.player.seek(frame)
-        ev = next((e for e in self.ctx.pauses if e.frame == frame), None)
-        if ev: self.card.show_event(ev)
+    def _sync_card(self, frame):
+        self._resume_timer.stop()
+        for phase, (start, end) in self.review_windows.items():
+            if start <= frame <= end and phase in self.review_events:
+                event = self.review_events[phase]
+                if self.card.ev is not event:
+                    self.card.show_event(event)
+                return
+        if self.card.ev is not None:
+            self.card.message("Chọn một chỉ số trong bảng để xem lại tại pha tương ứng.")
+
+    def _select_finding(self, phase, index):
+        event = self.review_events[phase]
+        self._resume_timer.stop()
+        self.player.stop()
+        self.player.seek(event.frame)
+        self.card.show_event(event, index)
 
     def _next_error(self):
-        if not self.ctx.pauses: return
-        nxt = next((e for e in self.ctx.pauses if e.frame > self.player.idx), self.ctx.pauses[0])
-        self.player.stop(); self.player.seek(nxt.frame); self.card.show_event(nxt)
+        events = list(self.review_events.values())
+        if events:
+            nxt = next((e for e in events if e.frame > self.player.idx), events[0])
+            self._select_finding(nxt.phase, 0)
 
     # ---- lưu video ----
     def save_video(self):

@@ -196,6 +196,7 @@ def main():
 
     cfg = make_feature_cfg(args); clf_params = parse_kv(args.lgbm_params)
     truth = []; pred = []; scores = []; correct = []; folds = []
+    per_clip = []
     log(f'feature_cfg={cfg.to_dict()} clf_params={clf_params}')
     # Outer leave-one-person-out: calibration/evaluation predictions are OOF.
     for k, held in enumerate(people, 1):
@@ -215,6 +216,11 @@ def main():
             rep = result.to_rep(); truth.append(c.rep); pred.append(rep)
             conf = result.boundary_confidence(tol=args.tolerance_frames)
             tb = rep_boundaries(c.rep); pb = rep_boundaries(rep)
+            diffs = {key: None if pb.get(key) is None else int(pb[key] - frame)
+                     for key, frame in tb.items() if frame is not None}
+            per_clip.append({"stem": c.stem, "person": held, "fps": float(c.fps), "diffs": diffs,
+                             "all_within": bool(diffs) and all(
+                                 d is not None and abs(d) <= args.tolerance_frames for d in diffs.values())})
             for bname in tb:
                 if tb[bname] is None or pb[bname] is None:
                     continue
@@ -273,6 +279,8 @@ def main():
         'phase_sources': sorted({c.phaseset.marked_by for c in clips}),
         'oof_metrics': metrics, 'within_tol_clip_mean': mean, 'within_tol_clip_ci95': [lo, hi],
         'folds': folds, 'final_decoder_search': final_search, 'seed': args.seed,
+        'per_clip': per_clip, 'tolerance_frames': args.tolerance_frames,
+        'all_boundaries_within_clip_rate': float(np.mean([r['all_within'] for r in per_clip])),
         'tuned_decoder': tune, 'augment': augment, 'group': args.group,
         'feature_cfg': cfg.to_dict(), 'clf_params': clf_params, 'n_features': len(feature_names),
     }
@@ -281,7 +289,8 @@ def main():
     registry['current'] = ver
     write_registry(args.models_dir, registry)
     print(f'trained={len(clips)} clips/{len(people)} people; model={model_path}; '
-          f'OOF clip accuracy={mean:.3f} CI95=({lo:.3f},{hi:.3f}); total {(time.time()-t0)/60:.1f} min')
+          f'OOF mean boundary hit rate={mean:.3f} CI95=({lo:.3f},{hi:.3f}); '
+          f'all-boundaries clip rate={meta["all_boundaries_within_clip_rate"]:.3f}; total {(time.time()-t0)/60:.1f} min')
 
 
 if __name__ == '__main__':

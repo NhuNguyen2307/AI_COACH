@@ -24,3 +24,14 @@ def test_warn_excluded_by_default():
     assert ev == []
     ev, _ = build_events(_result([_item("⚠", "technique_error")]), {"static": (10, 30)}, include_warn=True)
     assert len(ev) == 1
+
+
+def test_low_score_measurement_is_reviewable_without_a_technique_pause():
+    result = _result([_item("✗", "measurement_error")])
+    windows = {"static": (10, 30)}
+    pauses, _ = build_events(result, windows)
+    review, _ = build_events(result, windows, for_review=True)
+    assert not pauses
+    assert review[0].frame == 20
+    assert review[0].items[0]["kind"] == "measurement_error"
+    assert review[0].items[0]["message_correct"] == "Hạ hông"

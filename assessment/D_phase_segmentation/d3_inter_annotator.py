@@ -77,7 +77,7 @@ def run(argv=None) -> int:
     if args.oof is None:
         c = oof.find_reports()
         args.oof = c[0] if c else None
-    if args.oof:
+    if args.oof and Path(args.oof).exists():
         sysd = oof.long_table(oof.load(args.oof))
         sysd = sysd[sysd.stem.isin(stems) & ~sysd.missed]
         res["system_vs_A_mae_ms"] = float(sysd.diff_ms.abs().mean()) if len(sysd) else np.nan

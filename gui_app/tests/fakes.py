@@ -48,6 +48,7 @@ class PhaseSet:
     video: str; fps: float; total_frames: int
     reps: List[Rep] = field(default_factory=list)
     marked_by: str = "manual"
+    extra: dict = field(default_factory=dict)
     auto_meta: Any = None; auto_phases: Any = None; review: Any = None
 
     def validate(self):
@@ -100,6 +101,7 @@ def install(n_frames: int = 60):
     _mod("core.phase_schema", PHASE_ORDER=PHASE_ORDER, PhaseWindow=PhaseWindow, Rep=Rep, PhaseSet=PhaseSet,
          save_phases=save_phases)
     _mod("core.sport_interface", SportConfig=SportConfig)
+    _mod("core.side_mapping", majority_front_leg=lambda frames: (None, 0.0))
     _mod("core.phase_resolver", _pose_array=lambda frames: np.zeros((len(frames), 17, 3)))
 
     @dataclass
@@ -113,7 +115,7 @@ def install(n_frames: int = 60):
             E = types.SimpleNamespace
             item = FakeItem("knee_front", "Góc gối trước", "✗", 147.0, 90.0, "°", 30.0, "Hạ hông",
                             E(value="technique_error"))
-            warn = FakeItem("ankle", "Cổ chân", "✗", 10.0, 90.0, "°", 10.0, "pose nhiễu", E(value="measurement_error"))
+            warn = FakeItem("ankle", "Cổ chân", "✗", 10.0, 90.0, "°", 10.0, "Kiểm tra khung xương trên video.", E(value="measurement_error"))
             fb = E(items=[item, warn], overall_score=65.0, summary_line="ok", render_text=lambda: "FB")
             bundle = E(static_summary=E(segment_start_frame=10, segment_end_frame=30))
             sp = FakeSub(E(feedback=fb, bundle=bundle))

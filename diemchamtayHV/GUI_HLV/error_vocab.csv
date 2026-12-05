@@ -1,0 +1,28 @@
+﻿tag,mo_ta
+vao_cho.knee_front_angle:low,Vào chỗ: gối chân trước gập quá sâu
+vao_cho.knee_front_angle:high,Vào chỗ: gối chân trước mở quá nhiều
+vao_cho.knee_back_angle:low,Vào chỗ: gối chân sau gập quá sâu
+vao_cho.knee_back_angle:high,Vào chỗ: gối chân sau duỗi quá mức
+vao_cho.wrist_width_ratio:low,Vào chỗ: hai tay chống hẹp hơn vai
+vao_cho.wrist_width_ratio:high,Vào chỗ: hai tay chống rộng hơn vai
+vao_cho.trunk_thigh_angle:low,Vào chỗ: góc giữa thân và đùi trước quá nhỏ (thân gập sát đùi)
+vao_cho.trunk_thigh_angle:high,Vào chỗ: góc giữa thân và đùi trước quá lớn (thân quá thẳng so với đùi)
+vao_cho.elbow:low,"Vào chỗ: tay chống bị gập khuỷu, chưa thẳng"
+vao_cho.head_trunk_alignment:off,Vào chỗ: đầu cúi quá hoặc ngẩng quá so với thân
+static.knee_front_angle:low,Sẵn sàng: gối chân trước gập quá sâu
+static.knee_front_angle:high,Sẵn sàng: gối chân trước mở quá nhiều
+static.knee_back_angle:low,Sẵn sàng: gối chân sau gập quá sâu
+static.knee_back_angle:high,Sẵn sàng: gối chân sau duỗi quá mức
+static.hip_above_shoulder_norm:low,Sẵn sàng: hông chưa nâng đủ cao hơn vai
+static.hip_above_shoulder_norm:high,Sẵn sàng: hông nâng quá cao so với vai
+static.elbow:low,"Sẵn sàng: tay chống bị gập khuỷu, chưa thẳng"
+sprint_start.at_trunk_angle_vertical:low,Bộc phát: thân chưa lao đủ về trước khi bật
+sprint_start.at_trunk_angle_vertical:high,"Bộc phát: thân lao quá thấp về trước khi bật, dễ mất thăng bằng"
+sprint_start.front_leg_full_extension:low,Bộc phát: chân trước chưa duỗi gần hoàn toàn khi đạp
+sprint_start.rear_leg_leaves_first:low,Bộc phát: chân sau chưa rời khỏi vị trí xuất phát trước chân trước
+sprint_start.arm_leg_opposition:low,Bộc phát: tay đánh chưa đối diện (ngược bên) với chân sau
+sprint_start.leg_ground_angle:low,Bộc phát: góc chân – mặt đất quá nhỏ khi kết thúc đạp
+sprint_start.leg_ground_angle:high,Bộc phát: góc chân – mặt đất quá lớn khi kết thúc đạp
+sprint_start.first_step_timing:low,Bộc phát: bước chân đầu tiên quá sớm
+sprint_start.first_step_timing:high,Bộc phát: bước chân đầu tiên quá muộn
+other,Lỗi khác (ghi rõ trong cột notes)

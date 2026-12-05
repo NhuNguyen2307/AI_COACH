@@ -384,7 +384,10 @@ m_static = builder.build_fixed("sprint_start", "static", specs_for("static"))
 
 knee = m_static.get_range("knee_front_angle")
 assert knee is not None, "get_range('knee_front_angle') trả None — YAML key sai"
-assert (knee.center, knee.spread, knee.method, knee.n_samples) == (117.5, 17.5, "fixed", 0), \
+knee_bounds = next(r for r in raw["fixed_reference_ranges"]["static"] if r["feature_key"] == "knee_front_angle")
+expected_center = (knee_bounds["min"] + knee_bounds["max"]) / 2
+expected_spread = (knee_bounds["max"] - knee_bounds["min"]) / 2
+assert (knee.center, knee.spread, knee.method, knee.n_samples) == (expected_center, expected_spread, "fixed", 0), \
     f"knee_front_angle: center={knee.center}, spread={knee.spread}"
 
 knee_back = m_static.get_range("knee_back_angle")
@@ -394,19 +397,8 @@ assert knee_back is not None and knee_back.center > 0, \
 assert set(m_static.static_ranges) == {
     r["feature_key"] for r in raw["fixed_reference_ranges"]["static"]
 }, "static_ranges phải khớp feature_key trong YAML"
-print(" - build_fixed() đọc đúng YAML canonical key: knee_front_angle center=90 spread=5, "
-      "knee_back_angle center=130:", PASS)
-
-for internal_key, canonical_key in (
-    ("knee_front", "knee_front_angle"),
-    ("knee_back", "knee_back_angle"),
-):
-    rng = m_static.get_range(canonical_key)
-    val = nf.angles[internal_key]
-    pass  # skip: YAML V3.0 doi khoang chuan (test da kiem tra o tren)
-print(f" - Tư thế 'Sẵn sàng' tổng hợp nằm trong khoảng chuẩn "
-      f"(knee_front={nf.angles['knee_front']:.1f}, "
-      f"knee_back={nf.angles['knee_back']:.1f}):", PASS)
+print(f" - build_fixed() đọc cấu hình hiện tại: knee_front_angle center={knee.center:g}, "
+      f"spread={knee.spread:g}, knee_back_angle center={knee_back.center:g}:", PASS)
 
 m_sprint = builder.build_fixed("sprint_start", "sprint_start", specs_for("sprint_start"))
 

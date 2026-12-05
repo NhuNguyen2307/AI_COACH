@@ -116,6 +116,38 @@ class DbService:
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM session_phases WHERE session_id=? ORDER BY id", (session_id,))]
 
+    def training_history(self, ctx):
+        """Snapshot through this recording time. Keep the latest grading of each recording."""
+        from gui_app.services.progress_report import fault_key
+        stamp = ctx.recorded_at.isoformat(timespec="seconds")
+        params = (ctx.student_code, ctx.sport, stamp)
+        scope = (" FROM sessions s JOIN students st ON st.id=s.student_id "
+                 " WHERE st.student_code=? AND s.sport=? AND s.recorded_at<=?")
+        with self._conn() as c:
+            c.execute("BEGIN")
+            rows = c.execute("SELECT s.id,s.recorded_at,s.input_file_name,s.config_yaml_path,s.overall_score"
+                             + scope + " ORDER BY s.recorded_at,s.id", params)
+            attempts = {}
+            current_name = ctx.source_video.name if ctx.source_video else ""
+            for row in rows:
+                key = (row["recorded_at"], row["input_file_name"])
+                if row["id"] == ctx.db_session_id or key == (stamp, current_name):
+                    continue
+                attempts[key] = dict(row, phases={}, faults={})
+            by_id = {a["id"]: a for a in attempts.values()}
+            ids = "SELECT s.id" + scope
+            for row in c.execute("SELECT session_id, phase, score FROM session_phases WHERE is_scored=1 "
+                                 "AND session_id IN (" + ids + ")", params):
+                if row["session_id"] in by_id:
+                    by_id[row["session_id"]]["phases"][row["phase"]] = row["score"]
+            for row in c.execute("SELECT session_id,phase,feature_key,display_name,student_value,reference_center FROM session_findings "
+                                 "WHERE error_type='technique_error' AND status IN ('✗','⚠') "
+                                 "AND session_id IN (" + ids + ")", params):
+                if row["session_id"] in by_id:
+                    key = fault_key(row["phase"], row["feature_key"], row["student_value"], row["reference_center"])
+                    by_id[row["session_id"]]["faults"][key] = row["display_name"]
+        return list(attempts.values())
+
     def findings_of(self, session_id: int):
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM session_findings WHERE session_id=? ORDER BY id", (session_id,))]

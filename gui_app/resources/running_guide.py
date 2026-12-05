@@ -1,0 +1,46 @@
+"""Nội dung hướng dẫn xuất phát thấp cho giao diện VI/EN."""
+SECTIONS = (
+    (
+        ("Đặt máy và quay một lần xuất phát", "Set up the camera and record one start"),
+        ("Dùng chân máy và camera sau 1×. Quay ngang từ bên hông, vuông góc 90° với hướng chạy, cách người tập khoảng 4–5 m. Đặt ống kính cao ngang hông (0,9–1,1 m), giữ máy thăng bằng. Chọn 1080p, ưu tiên 60 hình/giây; nếu quay 30 hình/giây, ghi rõ khi nhập video.",
+         "Use a tripod and the rear 1× camera. Film in landscape, side-on at 90° to the running direction, about 4–5 m away. Keep the lens level at hip height (0.9–1.1 m). Record at 1080p, preferably 60 fps. If using 30 fps, note it when importing the clip."),
+        ("Đặt vạch xuất phát cách mép sau khoảng ¼ chiều rộng khung. Chừa lề quanh cơ thể khoảng 10% và đủ chỗ phía trước cho 3–5 bước đầu. Quay thử 5–10 giây để kiểm tra đầu, vai, hông, hai tay và hai bàn chân đều nhìn rõ. Dùng nền tương phản, ánh sáng đều và chỉ một người trong khung.",
+         "Place the start line about one quarter of the frame width from the trailing edge. Leave about 10% clearance around the body and room ahead for the first 3–5 steps. Record a 5–10 second test and check that the head, shoulders, hips, hands and feet are visible. Use even lighting, a contrasting background and one athlete per shot."),
+        ("Khóa nét và phơi sáng. Giữ máy cố định, tắt bộ lọc và làm đẹp. Quay đủ bốn pha ở tốc độ tự nhiên theo lệnh xuất phát. Mỗi lần quay một lượt riêng; giữ bản gốc. Dùng cùng cách đặt máy cho học viên và HLV.",
+         "Lock focus and exposure. Keep the camera still and turn off filters and beauty modes. Record all four phases at normal speed using the usual start commands. Record each attempt separately and keep the originals. Use the same setup for trainees and coaches."),
+    ),
+    (
+        ("Cắt đoạn và kiểm tra tệp", "Trim and check the clip"),
+        ("Trong Ảnh → Sửa → Cắt, kéo hai đầu đoạn video. Giữ 1–2 giây trước khi bắt đầu và 1–2 giây sau khi hoàn thành động tác. Một clip xuất phát thường dài 5–10 giây; ưu tiên giữ trọn một lượt và đủ bốn pha. Lưu thành bản sao.",
+         "In Photos → Edit → Trim, drag the two end handles. Leave 1–2 seconds before and after the movement. A start clip is usually 5–10 seconds long; keep one complete attempt and all four phases. Save a copy."),
+        ("Trên máy tính, xuất MP4 hoặc MOV ở độ phân giải và tốc độ khung hình gốc (H.264 nếu mã hóa lại). Chỉ cắt thời lượng; tránh ghép cảnh, crop, lật gương, đổi tốc độ hoặc chèn chữ. Chuyển tệp trực tiếp và phát thử để kiểm tra đúng chiều. Ví dụ tên tệp: SPRINTSTART_HV_TRAINE02_L01.mp4.",
+         "On a computer, export MP4 or MOV at the original resolution and frame rate (H.264 if re-encoding). Trim only; avoid splicing, cropping, mirroring, speed changes or captions. Transfer directly and preview to check orientation. Example filename: SPRINTSTART_HV_TRAINE02_L01.mp4."),
+    ),
+    (
+        ("Chọn video và duyệt mốc pha", "Import the clip and review phase boundaries"),
+        ("Ở ① Video & Cấu hình, chọn bản đã cắt, kiểm tra hình xem trước, nhập mã, họ tên, thời gian quay và chọn sprint_start.yaml. Sang ② Trích xuất pha, bấm Trích xuất pha rồi tua từng khung ở các điểm chuyển sau.",
+         "In ① Video & Settings, select the trimmed clip, check the preview, enter the ID, name and recording time, and select sprint_start.yaml. In ② Phase extraction, extract the phases and step through each transition."),
+        ("Vào chỗ — người tập vào tư thế xuất phát thấp, hai tay chống đất. Sẵn sàng — hông nâng lên, người tập giữ tư thế chờ bật.",
+         "Into position — the athlete assumes the crouch start with both hands on the ground. Set — the hips rise and the athlete holds the set position."),
+        ("Bộc phát — chọn khung bắt đầu đạp và lao về trước sau tư thế Sẵn sàng. Chạy lao — sau động tác bật, người tập chuyển sang các bước chạy tăng tốc.",
+         "Explosive start — identify the first push and forward movement after the set position. Drive phase — after push-off, the athlete takes the first accelerating strides."),
+        ("Chọn biên cần sửa, dùng − / + để dịch từng khung hoặc bấm Đặt biên tại khung hiện tại. Đối chiếu bảng pha với hình trước và sau mốc. Nếu thiếu đoạn, đánh dấu Pha vắng mặt hoặc cắt lại từ bản gốc.",
+         "Select a boundary, use − / + to move it one frame at a time, or set it at the current frame. Compare the phase table with the frames on both sides. If a phase is missing, mark it absent or trim the original again."),
+    ),
+    (
+        ("Xác nhận chân trước và xem kết quả", "Confirm the front leg and review the results"),
+        ("Dừng ở pha Sẵn sàng. Xác định bàn chân đặt gần vạch xuất phát hơn theo hướng chạy, rồi lần từ bàn chân đó lên gối và hông để nhận biết bên trái hay phải của chính người tập. Nếu chân phải đặt trước, chọn Chân phải, kể cả khi bàn chân nằm bên trái màn hình. Video mẫu HLV02 có chân trái đặt trước.",
+         "Pause in the set position. Find the foot nearer the start line in the direction of travel. Trace it to the knee and hip to identify the athlete’s own left or right side. Select Right leg if the right foot is forward, even if it appears on the left of the screen. Coach HLV02 starts with the left foot forward."),
+        ("Kiểm tra gợi ý, chọn bên chân, tích xác nhận rồi chạy chấm điểm. Ở ③ Kết quả, xem lại khung hình, điểm từng pha và cảnh báo cùng HLV. Sang ④ Báo cáo & Lưu để xuất kết quả. Với V3.2, điểm tổng gồm 30% Vào chỗ, 40% Sẵn sàng và 30% Bộc phát. Chạy lao dùng để tham khảo.",
+         "Check the suggestion, select the leg, confirm and score. In ③ Results, review the frames, phase scores and warnings with a coach. Use ④ Report & Save to export. In V3.2 the total uses 30% into position, 40% set and 30% explosive start. The drive phase is for reference."),
+    ),
+    (
+        ("Điều khoản sử dụng kết quả", "Terms for using the results"),
+        ("Tôi sẽ kiểm tra video, mốc pha và chân trước trước khi chấm. Điểm từng pha và khung hình giúp học viên cùng HLV xác định phần động tác cần xem lại, chọn nội dung tập và đối chiếu ở lần quay sau trong cùng điều kiện.",
+         "I will check the clip, phase boundaries and front leg before scoring. Phase scores and video frames help the trainee and coach identify movements to review, select a practice focus and compare later attempts recorded under the same conditions."),
+        ("Trong đánh giá V3.2, sau khi duyệt pha và xác nhận chân, 10/11 video học viên có đủ điểm tổng để so với hai HLV. Trên 10 video này, sai lệch tuyệt đối trung bình so với trung bình hai HLV là 1,74/100 điểm; từng video đều lệch dưới 5 điểm so với từng HLV.",
+         "In the V3.2 evaluation, 10 of 11 trainee clips had comparable total scores after the phase and leg checks. On these 10 clips the mean absolute difference from the two-coach average was 1.74 points out of 100. Every clip was within 5 points of each coach."),
+        ("Kết quả trên mô tả nhóm đã thử. AI chấm Bộc phát cao hơn HLV ở cả 11 video và chỉ nêu 3 trong 21 lỗi kỹ thuật hai HLV cùng ghi nhận. Tôi sẽ dùng kết quả để hỗ trợ luyện tập và đối chiếu nhận xét với động tác thực tế.",
+         "These results describe the evaluated group. The AI scored the explosive start higher on all 11 clips and flagged 3 of the 21 technical faults identified by both coaches. I will use the results to support training and check the feedback against the actual movement."),
+    ),
+)

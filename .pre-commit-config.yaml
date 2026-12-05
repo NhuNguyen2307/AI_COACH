@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: check-project-yaml
+        name: Check project YAML encoding and syntax
+        entry: python assessment/tools/check_yaml.py
+        language: system
+        files: ^(config|assessment/config)/.*\.ya?ml$

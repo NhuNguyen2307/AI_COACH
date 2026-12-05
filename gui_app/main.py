@@ -14,7 +14,6 @@ from gui_app.pages.history_page import HistoryPage
 from gui_app.pages.home_page import HomePage
 from gui_app.pages.sport_page import SportPage
 from gui_app.services.settings_service import FONT_DEFAULT, FONT_MAX, FONT_MIN, SettingsService
-from gui_app.session import Step
 
 
 class MainWindow(QMainWindow):
@@ -109,7 +108,7 @@ class MainWindow(QMainWindow):
     def _on_language_changed(self):
         self._sync_controls(); self._refresh_status()
         sp = self.sport
-        if sp.ctx.result is not None and sp.isTabEnabled(Step.REPORT):
+        if sp.ctx.result is not None and sp.isTabEnabled(sp.indexOf(sp.rp)):
             sp.rp.refresh()                      # dựng lại báo cáo theo ngôn ngữ mới
 
     def _refresh_status(self):

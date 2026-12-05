@@ -5,11 +5,13 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from PyQt5.QtGui import QTextDocument
+from PyQt5.QtCore import QSize, Qt, QUrl
+from PyQt5.QtGui import QImageReader, QTextDocument
 from PyQt5.QtPrintSupport import QPrinter
 
 from gui_app import constants as C
 from gui_app.i18n import tr
+from gui_app.services.progress_report import progress_section
 from gui_app.services.phase_roles import breakdown, load_weights, partial_ratio, reference_phases
 
 
@@ -44,12 +46,12 @@ def build_txt(ctx) -> str:
             f"{tr('Quay lúc  :')} {ctx.recorded_at:%d/%m/%Y %H:%M}",
             f"Video     : {ctx.input_video.name if ctx.input_video else ''}",
             f"{tr('Môn       :')} {ctx.sport}   YAML: {ctx.yaml_path}", ""]
-    tail = (["", tr("Cảnh báo đo lường (không phải lỗi học viên):")] + [f" - {q}" for q in ctx.quality]) if ctx.quality else []
+    tail = []
     ref = _ref(ctx)
     flags = [k for k, v in ctx.result.quality_flags.items() if v]
     if flags:
         tail += ["", f"{tr('Cảnh báo chất lượng dữ liệu:')} {', '.join(flags)}"]
-    body = [_summary_line(ctx, ref), ""]
+    body = [_summary_line(ctx, ref), "", progress_section(ctx, ref, html=False), ""]
     for ph in ctx.result.sub_phase_order:
         sp = ctx.result.sub_phase_results.get(ph)
         note = f" ({tr('tham khảo, không tính vào điểm tổng')})" if ph in ref else ""
@@ -78,17 +80,25 @@ def build_html(ctx, snapshots: dict | None = None) -> str:
             refs.append((f"{_phase(ph)} <b>{sc:.0f}</b>" + (f" ({tr('dựa trên')} {part} {tr('chỉ số')})" if part else ""))
                         if sc is not None else f"{_phase(ph)}: {tr('không chấm được')}")
         h.append(f"<p><i>{tr('Tham khảo (không tính vào điểm tổng)')}: " + "; ".join(refs) + "</i></p>")
+    h.append(progress_section(ctx, ref, html=True))
     for ph in r.sub_phase_order:
         sp = r.sub_phase_results.get(ph)
         note = f" <small>({tr('tham khảo, không tính vào điểm tổng')})</small>" if ph in ref else ""
         part = partial_ratio(sp)
         if part:
             note += f" <small>[{tr('dựa trên')} {part} {tr('chỉ số')}]</small>"
-        h.append(f"<h3>{_phase(ph)}{note}</h3>")
+        phase_score = f" — {sp.result.feedback.overall_score:.0f}/100" if sp and sp.has_score() else ""
+        h.append(f"<h3>{_phase(ph)}{phase_score}{note}</h3>")
         if not sp or not sp.has_score():
             h.append(f"<p><i>{tr('Bỏ qua —')} {escape(sp.skip_reason if sp else '')}</i></p>"); continue
         if snapshots and ph in snapshots:
-            h.append(f"<img src='{snapshots[ph]}' width='320'/>")
+            path = Path(snapshots[ph]).resolve()
+            size = QImageReader(str(path)).size()
+            if not size.isEmpty():
+                size.scale(QSize(320, 210), Qt.KeepAspectRatio)
+                url = escape(QUrl.fromLocalFile(str(path)).toString(QUrl.FullyEncoded), quote=True)
+                h.append(f"<p align='center' style='margin:8px 0'>"
+                         f"<img src='{url}' width='{size.width()}' height='{size.height()}'/></p>")
         h.append("<table border='1' cellspacing='0' cellpadding='4'><tr><th></th>"
                  f"<th>{tr('Chỉ số')}</th><th>{tr('Của bạn')}</th><th>{tr('Chuẩn')}</th><th>{tr('Lời khuyên')}</th></tr>")
         for it in sp.result.feedback.items:
@@ -99,9 +109,6 @@ def build_html(ctx, snapshots: dict | None = None) -> str:
     flags = [k for k, v in r.quality_flags.items() if v]
     if flags:
         h.append(f"<p><b>{tr('Cảnh báo chất lượng dữ liệu:')}</b> {', '.join(flags)}</p>")
-    if getattr(ctx, "quality", None):
-        h.append(f"<h3>{tr('Cảnh báo đo lường (không phải lỗi của học viên)')}</h3><ul>" +
-                 "".join(f"<li>{escape(q)}</li>" for q in ctx.quality) + "</ul>")
     return "".join(h)
 
 

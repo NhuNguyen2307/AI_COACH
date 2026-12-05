@@ -49,8 +49,8 @@ from matplotlib.patches import Patch
 # =========================================================
 #                        CONFIG
 # =========================================================
-AGG_DIR = r"C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH\test_posemodal_rtmpose\_aggregated"
-OUT_DIR = r"C:\Users\FPTSHOP\Desktop\KLTN_AI_COACH\test_posemodal_rtmpose\_figures"
+AGG_DIR = str(Path(__file__).resolve().parents[1] / "test_posemodal_rtmpose/_aggregated")
+OUT_DIR = str(Path(__file__).resolve().parents[1] / "test_posemodal_rtmpose/_figures")
 
 # Suy ra loại động tác từ tên video (khớp đầu tiên thắng). Sửa regex cho đúng quy ước đặt tên của bạn.
 ACTIVITY_RULES: List[Tuple[str, str]] = [

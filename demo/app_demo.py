@@ -348,6 +348,11 @@ def _save_json_report(result: Any, path: str) -> None:
                 sp_data["score"] = float(sp.result.score_report.overall_score)
                 sp_data["summary"] = sp.result.feedback.summary_line
                 sp_data["feature_scores"] = _feature_scores_payload(sp.result.score_report)
+                sp_data["findings"] = [
+                    {"feature_key": item.feature_key, "status": item.status_symbol,
+                     "error_type": getattr(item.error_type, "value", item.error_type)}
+                    for item in sp.result.feedback.items
+                ]
             payload["sub_phases"][phase] = sp_data
         with open(path, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)

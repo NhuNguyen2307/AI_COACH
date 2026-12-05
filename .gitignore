@@ -59,3 +59,16 @@ Thumbs.db
 # Bảo mật
 private/
 *.env
+diemchamtayHV/NOI_BO_KHONG_GUI/
+~$*
+*.pyc
+__pycache__/
+venv/
+.venv/
+*.mp4
+*.zip
+app_data/sessions/
+app_data/ai_coach.db
+reports/app_demo_*/
+*.zip
+~$*

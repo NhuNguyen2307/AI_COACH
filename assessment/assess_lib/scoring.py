@@ -62,7 +62,15 @@ def get_pipeline(reload: bool = False):
     if _PIPE is None or reload:
         env.setup()
         from core.pipeline import Pipeline
-        _PIPE = Pipeline.from_config(str(env.SYSTEM_YAML), env.SPORT)
+        import yaml
+        try:
+            _PIPE = Pipeline.from_config(str(env.SYSTEM_YAML), env.SPORT)
+        except yaml.YAMLError as exc:
+            raise SystemExit(
+                f"\n[LỖI CẤU HÌNH] Không đọc được YAML: {exc}\n"
+                "Nếu thông báo có 'unacceptable character #x0090' thì file bị hỏng bảng mã tiếng Việt. Sửa bằng:\n"
+                "    python assessment\\tools\\repair_yaml_encoding.py config\\system_config.yaml\n"
+                "Không sửa được thì khôi phục: git log --oneline -- config\\system_config.yaml ; git checkout <commit> -- config\\system_config.yaml") from exc
     return _PIPE
 
 

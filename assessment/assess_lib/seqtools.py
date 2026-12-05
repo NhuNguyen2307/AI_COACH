@@ -31,12 +31,16 @@ def resample_fps(seq, src_fps: float, dst_fps: float):
 
 
 def scale_phases_file(src: Path, dst: Path, src_fps: float, dst_fps: float, new_total: int) -> None:
+    """Đổi mốc pha theo THỜI GIAN. Dùng biên nửa mở [start, end+1) rồi mới làm tròn để các pha liền kề
+    (start_sau = end_trước + 1) vẫn liền kề sau khi đổi FPS (làm tròn độc lập start/end sẽ làm 2 pha chồng 1 frame)."""
     d = json.loads(Path(src).read_text(encoding="utf-8-sig"))
     k = dst_fps / src_fps
 
     def conv(w):
-        if isinstance(w, dict) and "start_frame" in w:
-            w["start_frame"] = int(round(w["start_frame"] * k)); w["end_frame"] = int(round(w["end_frame"] * k))
+        if isinstance(w, dict) and "start_frame" in w and "end_frame" in w:
+            s0 = int(round(w["start_frame"] * k))
+            e0 = int(round((w["end_frame"] + 1) * k)) - 1
+            w["start_frame"], w["end_frame"] = s0, max(e0, s0)
         return w
     for ph in (d.get("phases") or {}).values():
         conv(ph)

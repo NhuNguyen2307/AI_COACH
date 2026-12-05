@@ -20,6 +20,8 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
+from tempfile import NamedTemporaryFile
 import warnings
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -340,7 +342,7 @@ def _cache_path(cache_dir: Path, poses: np.ndarray, fps: float, hint: Optional[s
 def build_feature_matrix(poses: np.ndarray, fps: float, front_side_hint: Optional[str] = None,
                          *, is_coach: bool = False, cfg: Optional[FeatureConfig] = None,
                          cache_dir: Optional[Path] = DEFAULT_CACHE_DIR,
-                         use_cache: bool = True) -> Tuple[np.ndarray, List[str]]:
+                         use_cache: bool = True, video_id: str = "") -> Tuple[np.ndarray, List[str]]:
     """Dựng ma trận đặc trưng (N, D) và danh sách tên cột.
 
     ``front_side_hint``: ``"front"`` | ``"side"`` | ``None`` (coi như side).
@@ -354,6 +356,8 @@ def build_feature_matrix(poses: np.ndarray, fps: float, front_side_hint: Optiona
     cpath = None
     if use_cache and cache_dir is not None:
         cpath = _cache_path(Path(cache_dir), poses, fps, front_side_hint, is_coach, cfg)
+        if video_id:
+            logger.info("Cache pha %s: %s", video_id, cpath.name)
         if cpath.exists():
             try:
                 with np.load(cpath, allow_pickle=False) as z:
@@ -416,7 +420,14 @@ def build_feature_matrix(poses: np.ndarray, fps: float, front_side_hint: Optiona
     if cpath is not None:
         try:
             cpath.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(cpath, X=X, names=np.array(names))
+            with NamedTemporaryFile(dir=cpath.parent, suffix=".npz", delete=False) as tmp:
+                pending = Path(tmp.name)
+            try:
+                np.savez_compressed(pending, X=X, names=np.array(names), video_id=str(video_id),
+                                    fps=fps, feature_version=FEATURE_VERSION, config=json.dumps(cfg.to_dict()))
+                os.replace(pending, cpath)
+            finally:
+                pending.unlink(missing_ok=True)
         except OSError as exc:
             logger.warning("Không ghi được cache: %s", exc)
     return X, names

@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 import pytest
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from gui_app import constants as C
@@ -46,6 +47,21 @@ def wait(cond, timeout=20):
         assert time.time() - t < timeout, "timeout"
 
 
+def accept_running_guide(sp):
+    QApplication.processEvents()
+    guide = sp.guide
+    assert sp.currentWidget() is guide
+    assert not any(sp.isTabEnabled(i) for i in range(1, sp.count()))
+    assert not guide.consent.isEnabled() and not guide.next.isEnabled()
+    bar = guide.scroll.verticalScrollBar()
+    assert bar.maximum() > 0
+    bar.setValue(bar.maximum())
+    assert guide.consent.isEnabled() and not guide.next.isEnabled()
+    guide.consent.click()
+    guide.next.click()
+    assert sp.currentWidget() is sp.up and not sp.isTabEnabled(sp.indexOf(sp.ph))
+
+
 def test_full_flow(env):
     app = QApplication.instance() or QApplication([])
     from gui_app.app_context import AppContext
@@ -55,22 +71,28 @@ def test_full_flow(env):
     assert any(i.ready for i in infos) and any(i.badge == "Chưa có mô hình" for i in infos)
 
     win._open_sport("sprint_start"); sp = win.sport
-    assert not sp.isTabEnabled(1)
+    accept_running_guide(sp)
     sp.up.pick_video(); sp.up.code.setText("HV01"); sp.up.name.setText("Nguyễn A")
     assert sp.up.next.isEnabled()
-    sp.up.next.click(); assert sp.currentIndex() == 1 and sp.ctx.input_video.exists()
+    sp.up.next.click(); assert sp.currentWidget() is sp.ph and sp.ctx.input_video.exists()
 
     sp.ph.extract(); wait(lambda: sp.ph.review is not None)
+    sp.ph.front_right.click(); sp.ph.front_confirm.click()
     assert sp.ph.b_ok.isEnabled() and sp.ph.table.rowCount() == 4
     sp.ph.sel.setCurrentIndex(1); sp.ph._move(1); assert sp.ph.review.edits == 1
     sp.ph.ok(); wait(lambda: sp.ctx.result is not None)
-    assert sp.currentIndex() == 2 and sp.ctx.db_session_id
+    assert sp.currentWidget() is sp.rs and sp.ctx.db_session_id
     assert len(sp.ctx.pauses) == 1 and sp.ctx.pauses[0].frame == 20       # khung giữa pha 10..30
     assert any("Cổ chân" in q for q in sp.ctx.quality)                    # measurement_error -> cảnh báo chất lượng
     sp.rs.player.seek(20); sp.rs._next_error(); assert sp.rs.card.isVisible()
     sp.rs.player.auto_pause = True; sp.rs.player.seek(19); sp.rs.player.play()
     wait(lambda: not sp.rs.player.is_playing(), 5)
     assert sp.rs.player.idx == 20                                          # tự dừng đúng khung lỗi
+    # A quality-flagged row still has its own review card at the phase frame.
+    quality_row = sp.rs.panel.tree.findItems("Cổ chân", Qt.MatchExactly | Qt.MatchRecursive, 1)[0]
+    sp.rs.panel._click(quality_row, 1)
+    assert "Số đo cần kiểm tra" in sp.rs.card.title.text()
+    assert "Cổ chân" in sp.rs.card.err.text() and "Kiểm tra" in sp.rs.card.ok.text()
 
     sp.rs.save_video(); wait(lambda: sp.ctx.overlay_path is not None)
     assert Path(sp.ctx.overlay_path).exists()
@@ -94,6 +116,7 @@ def test_manual_mode_when_no_model(env, monkeypatch):
     from gui_app.tabs import phase_tab
     monkeypatch.setattr(phase_tab.PhaseTab, "_ask_manual", lambda self, err: True)
     win = MainWindow(AppContext()); win.show(); win._open_sport("sprint_start"); sp = win.sport
+    accept_running_guide(sp)
     sp.up.pick_video(); sp.up.code.setText("HV02"); sp.up.name.setText("B"); sp.up.next.click()
     sp.ph.extract(); wait(lambda: sp.ph.review is not None)
     assert sp.ctx.manual_mode and "THỦ CÔNG" in sp.ph.mode.text()

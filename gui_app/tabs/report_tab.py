@@ -38,6 +38,7 @@ class ReportTab(QWidget):
 
     def refresh(self):
         self.exported = bool(self.ctx.report_pdf or self.ctx.report_txt)
+        self.ctx.training_history = self.app.db.training_history(self.ctx)
         self.view.setHtml(R.build_html(self.ctx))
         self.db_label.setText(f"Đã lưu bản ghi #{self.ctx.db_session_id} ✓" if self.ctx.db_session_id else "⚠ Chưa lưu CSDL")
 
